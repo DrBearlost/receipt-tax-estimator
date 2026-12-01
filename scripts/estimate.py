@@ -36,6 +36,12 @@ def build_parser():
     parser.add_argument("--as-of", dest="as_of", default=None, help=u"以哪一天的政策为准（YYYY-MM-DD）")
     parser.add_argument("--format", choices=["md", "json"], default="md", help=u"输出格式，默认 md")
     parser.add_argument("--rules", default=None, help=u"规则表路径，默认 references/tax-rules.json")
+    parser.add_argument(
+        "--basis",
+        choices=["general_taxpayer", "small_scale_reduced", "small_scale_3"],
+        default=None,
+        help=u"预估口径：默认取规则表 point_estimate.default_scenario（一般纳税人）",
+    )
     parser.add_argument("--out", default=None, help=u"写入文件而不是打印到标准输出")
     parser.add_argument("--with-scenarios", action="store_true", help=u"额外附上三情景对照表")
     return parser
@@ -49,7 +55,7 @@ def main(argv=None):
     with open(args.receipt, "r", encoding="utf-8") as handle:
         receipt = json.load(handle)
 
-    result = estimate(receipt, rules, as_of=args.as_of)
+    result = estimate(receipt, rules, as_of=args.as_of, basis=args.basis)
 
     if args.format == "json":
         text = json.dumps(result, ensure_ascii=False, indent=2)

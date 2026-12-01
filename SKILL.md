@@ -1,6 +1,6 @@
 ---
 name: receipt-tax-estimator
-description: 从一张中国大陆的消费小票（超市、便利店、餐饮）照片估算这单里包含多少增值税，逐项给出商品、含税价、估算税率、估算税额与把握程度，并给出一般纳税人／小规模纳税人两种身份下的整单税额区间与占实付比例，同时提示哪些商品另含消费税。Estimate how much VAT a Chinese mainland retail receipt contains - per-line rate and tax, matching confidence, an order-level tax range, and excise hints. 当用户发来小票／收据／购物小票／餐饮小票的照片或截图，问「这单交了多少税」「里面含多少增值税」「税占了多少钱」时使用。不用于报销、记账、报税、发票查验或税务筹划。
+description: 从一张中国大陆的消费小票（超市、便利店、餐饮）照片估算这单里包含多少增值税，逐项给出商品、含税价、估算税率、估算税额与把握程度，并给出一个整单税额预估值与占实付比例（默认按法定税率，另附小规模纳税人口径的参考值），同时提示哪些商品另含消费税。Estimate how much VAT a Chinese mainland retail receipt contains - per-line rate and tax, matching confidence, one order-level tax estimate with its basis, and excise hints. 当用户发来小票／收据／购物小票／餐饮小票的照片或截图，问「这单交了多少税」「里面含多少增值税」「税占了多少钱」时使用。不用于报销、记账、报税、发票查验或税务筹划。
 ---
 
 # 小票税额估算（纳税光荣）
@@ -81,18 +81,21 @@ python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
 直接使用脚本输出，**不要改写数字、不要自己重算、不要合并或四舍五入**。输出必须包含：
 
 1. 逐项表格：商品 / 含税金额 / 估算税率 / 估算税额 / 把握；
-2. 整单税额区间 + 占实付金额的比例，并列出三个情景（一般纳税人、小规模 1%、小规模 3%）；
-3. 未判定金额与行号（"未计入区间：第 N 行共 X 元"）；
+2. **一个整单税额预估值** + 占实付金额的比例，并写明这个数按什么口径算的（默认"按一般纳税人法定税率"），再附一行小规模纳税人口径的参考值；
+3. 未判定金额与行号（"未计入预估：第 N 行共 X 元"）；
 4. 每个「不确定」行的一句原因；
 5. 提示：免税金额、消费税说明；
 6. 结束句：这是估算，想要准确数字可向商家索要发票。
+
+**只给一个数，不给区间。** 三情景仍要算出来放在 JSON 里（`scenarios` / `tax_range`），但呈现给用户的是 `estimate.value` 一个数字，外加它按什么口径算的说明。
 
 措辞按 `references/output-format.md`。语气中性、科普，不带评价。
 
 ### 第 5 步：回应追问
 
 - "为什么这行不确定" → 引用该行的 `reason`，并说明两种可能税率各是多少（`references/matching.md` 第 3 节）。
-- "区间为什么这么宽" → 解释商家纳税人身份未知：一般纳税人按法定税率，小规模按征收率，票面看不出是哪一种。
+- "这个数准不准" → 说明它按法定税率算，商家若是小规模纳税人实际更低；票面印了税率时直接采信，那才是个确定的数。
+- "能不能换个口径" → 用 `--basis small_scale_reduced` 或 `small_scale_3` 重跑；数值会跟着变，表格列也一起换。
 - "蔬菜／鸡蛋为什么是 0" → 流通环节免征增值税，属免税而不是零税率。
 - "消费税呢" → 只有提示，没有数字；理由见 `references/excise.md`。
 

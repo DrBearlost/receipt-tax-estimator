@@ -1,7 +1,7 @@
 {
   "receipt_id": "fx-001",
   "as_of": "2026-11-18",
-  "rules_version": "2026.12.3",
+  "rules_version": "2026.12.4",
   "currency": "CNY",
   "merchant": {
     "name_raw": "华联生活超市(建设中路店)",
@@ -9,6 +9,26 @@
     "taxpayer_status_evidence": "none"
   },
   "payable_incl": "76.94",
+  "estimate": {
+    "value": "7.08",
+    "share": "0.092020",
+    "basis": "general_taxpayer",
+    "basis_label": "按一般纳税人法定税率",
+    "single_point": false,
+    "reason": "商家纳税人身份小票上看不出来；若为小规模纳税人，税额会更低。",
+    "alternatives": [
+      {
+        "id": "small_scale_reduced",
+        "label": "按小规模纳税人减按 1%",
+        "value": "0.62"
+      },
+      {
+        "id": "small_scale_3",
+        "label": "按小规模纳税人 3% 征收率",
+        "value": "1.82"
+      }
+    ]
+  },
   "tax_range": {
     "low": "0.62",
     "high": "7.08",

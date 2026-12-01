@@ -74,6 +74,28 @@ class TestFixtures(unittest.TestCase):
         self.assertEqual(result["unresolved"]["amount_incl"], "37.00")
         self.assertFalse(result["unresolved"]["included_in_range"])
 
+    def test_point_estimate_matches_basis_scenario(self):
+        for receipt_id in ("fx-001", "fx-004", "fx-005", "fx-006"):
+            with self.subTest(receipt_id=receipt_id):
+                result, expected = self._run(receipt_id)
+                point = result["estimate"]
+                self.assertEqual(point["basis"], "general_taxpayer")
+                self.assertEqual(point["value"], expected["scenarios"]["general_taxpayer"])
+                self.assertEqual(point["single_point"], expected["tax_range"]["single"])
+                # 三个情景仍完整保留，供核对
+                self.assertEqual(len(result["scenarios"]), 3)
+
+    def test_point_estimate_basis_can_be_overridden(self):
+        receipt = load("fx-001.json")
+        result = estimate(receipt, self.rules, as_of="2026-11-18", basis="small_scale_3")
+        self.assertEqual(result["estimate"]["basis"], "small_scale_3")
+        self.assertEqual(result["estimate"]["value"], "1.82")
+        # 表格列随口径切换
+        from taxlib.render import render_markdown
+        text = render_markdown(result)
+        self.assertIn(u"1.82", text)
+        self.assertIn(u"其他口径", text)
+
     def test_all_lines_determined_when_rules_are_confirmed(self):
         # v2026.12.3 把液体乳、打包费确认后，fx-001 不再有未判定行
         result, _ = self._run("fx-001")
@@ -136,7 +158,8 @@ class TestRobustness(unittest.TestCase):
         receipt = load("fx-006.json")
         result = estimate(receipt, self.rules, as_of="2026-11-22")
         text = render_markdown(result)
-        self.assertIn(u"整单税额区间", text)
+        self.assertIn(u"这单预估含增值税", text)
+        self.assertIn(u"估算口径", text)
         self.assertIn(u"不确定", text)
         self.assertIn(u"索要发票", text)
         self.assertNotIn(u"抱歉", text)

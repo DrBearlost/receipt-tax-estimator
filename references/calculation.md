@@ -51,19 +51,20 @@ tax = 含税 - net                      # 用减法，不用 net * rate
 | `small_scale_reduced` | 小规模纳税人，减按 1%（2027-12-31 前） | `vat.reduced_collection_rate` |
 | `small_scale_3` | 小规模纳税人，3% 征收率 | `vat.small_scale_rate` |
 
-- 区间 = 三个完整情景税额的最小值与最大值，`primary` 情景（一般纳税人）作为头条数字。
+- 对外只给一个数：`point_estimate.default_scenario`（默认 `general_taxpayer`）那一情景的税额，作为 `estimate.value`。
+- 三个完整情景都算出来，`tax_range` 仍保留最小/最大值，供核对与 `--basis` 切换，但不作为头条展示。
 - 免税类目在三种情景下税额都是 0 —— 免税不随身份变化。
 - `as_of` 超过 `reduced_collection_valid_to` 时，1% 情景回落到 3% 并在 `scenarios[].notes` 里写明原因。
 
-## 5. 未判定行不进区间
+## 5. 未判定行不进预估值
 
 匹配不出来税率的行：
 
 - `tax` 与 `rate` 全为 `null`；
 - 金额汇总进 `unresolved.amount_incl`，`included_in_range: false`；
-- 输出里显式写"未计入区间：第 N 行共 X 元"。
+- 输出里显式写"未计入预估：第 N 行共 X 元"。
 
-**反例**：把未判定行按某个默认税率塞进区间，会让区间不可解释，也违背"猜错的数字比空着更误导人"。
+**反例**：把未判定行按某个默认税率塞进数字，会让结果不可解释，也违背"猜错的数字比空着更误导人"。
 
 ## 6. 整单折扣分摊
 
@@ -96,7 +97,7 @@ tax = 含税 - net                      # 用减法，不用 net * rate
 
 ## 8. 票面已印税率
 
-`printed_rate` 存在 → 直接采信，`kind = "printed"`，`confidence = high`，不做关键词匹配、不反算（有 `printed_tax` 时直接读税额）。整单都是票面直读时，三情景数字相同，`tax_range.single = true`，输出改成单点而不是区间。
+`printed_rate` 存在 → 直接采信，`kind = "printed"`，`confidence = high`，不做关键词匹配、不反算（有 `printed_tax` 时直接读税额）。整单都是票面直读时，三情景数字相同，`estimate.single_point = true`，输出直接说明"票面已印税率，无身份差异"。
 
 ## 9. 占比
 

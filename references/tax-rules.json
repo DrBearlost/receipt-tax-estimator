@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.3",
+  "version": "2026.12.4",
   "schema_version": "1.0",
   "currency": "CNY",
   "verified_on": "2026-12-02",
@@ -1844,5 +1844,11 @@
       "checked_on": "2026-12-02",
       "status": "confirmed"
     }
-  ]
+  ],
+  "point_estimate": {
+    "default_scenario": "general_taxpayer",
+    "label": "按法定税率（一般纳税人）估算",
+    "caveat": "商家纳税人身份小票上看不出来；若为小规模纳税人，税额会更低。",
+    "why": "消费者感知的\"税\"通常就是法定税率那一档；按法定税率给出的是上限，不会低估算。换成别的口径只需改这里，不必改代码。"
+  }
 }

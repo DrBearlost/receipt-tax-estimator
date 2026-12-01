@@ -3,6 +3,11 @@
 from .money import pct, to_decimal
 
 CONFIDENCE_LABEL = {"high": u"高", "medium": u"中", "low": u"低"}
+ALT_LABEL = {
+    "general_taxpayer": u"法定税率",
+    "small_scale_reduced": u"1% 征收率",
+    "small_scale_3": u"3% 征收率",
+}
 KIND_LABEL = {
     "printed": u"票面直读",
     "determined": u"已判定",
@@ -23,6 +28,10 @@ def _rate_text(line, scenario_id):
     return u"%s%%" % pct(to_decimal(rate), 0).rstrip("%")
 
 
+def _basis(result):
+    return ((result.get("estimate") or {}).get("basis")) or "general_taxpayer"
+
+
 def render_markdown(result, show_scenarios=True):
     out = []
     merchant = result.get("merchant") or {}
@@ -36,9 +45,10 @@ def render_markdown(result, show_scenarios=True):
     out.append(u"")
     out.append(u"| # | 商品 | 含税金额 | 估算税率 | 估算税额 | 把握 |")
     out.append(u"|---:|---|---:|---:|---:|---|")
+    basis_id = _basis(result)
     for line in result["lines"]:
-        rate_text = _rate_text(line, "general_taxpayer")
-        detail = (line.get("scenarios") or {}).get("general_taxpayer") or {}
+        rate_text = _rate_text(line, basis_id)
+        detail = (line.get("scenarios") or {}).get(basis_id) or {}
         tax_text = detail.get("tax")
         if line["kind"] in ("uncertain", "unknown"):
             tax_text = u"—"
@@ -59,35 +69,39 @@ def render_markdown(result, show_scenarios=True):
                 CONFIDENCE_LABEL.get(line["confidence"], line["confidence"]),
             )
         )
-    high = (result["tax_range"] or {}).get("high")
-    out.append(u"| | **合计** | **%s** | | **%s** | |" % (result["payable_incl"], high))
+    point = result.get("estimate") or {}
+    out.append(u"| | **合计** | **%s** | | **%s** | |" % (result["payable_incl"], point.get("value")))
     out.append(u"")
 
-    range_info = result["tax_range"]
-    if range_info.get("single"):
-        out.append(
-            u"**整单税额：%s 元，占实付金额 %s。**（票面已印税率，无需区间）"
-            % (range_info["high"], pct(to_decimal(range_info["share_high"])))
+    out.append(
+        u"**这单预估含增值税 %s 元，占实付金额 %s。**"
+        % (point.get("value"), pct(to_decimal(point.get("share") or "0")))
+    )
+    out.append(u"")
+    line = u"估算口径：%s。" % (point.get("basis_label") or u"按法定税率")
+    alternatives = [item for item in (point.get("alternatives") or []) if not point.get("single_point")]
+    if alternatives:
+        alt_text = u"，".join(
+            u"%s下约 %s 元" % (ALT_LABEL.get(item["id"], item["label"]), item["value"])
+            for item in alternatives
         )
-    else:
-        out.append(
-            u"**整单税额区间：%s – %s 元，占实付金额 %s – %s。**"
-            % (
-                range_info["low"],
-                range_info["high"],
-                pct(to_decimal(range_info["share_low"])),
-                pct(to_decimal(range_info["share_high"])),
-            )
-        )
-    if show_scenarios and not range_info.get("single"):
+        lead = u"若实为小规模纳税人：" if point.get("basis") == "general_taxpayer" else u"其他口径："
+        line = line + u"商家纳税人身份小票上看不出来，" + lead + alt_text + u"。"
+    out.append(line)
+    if point.get("single_point"):
+        out.append(u"票面已印税率，直接采信，无身份差异。")
+    out.append(u"")
+
+    if show_scenarios and not point.get("single_point"):
+        out.append(u"三种身份对照：")
         for scenario in result["scenarios"]:
             note = u"（%s）" % u"；".join(scenario["notes"]) if scenario["notes"] else u""
-            marker = u" ← 通常对应的数字" if scenario["id"] == "general_taxpayer" else u""
+            marker = u" ← 上表按此口径" if scenario["id"] == point.get("basis") else u""
             out.append(
                 u"- %s：%s 元（占 %s）%s%s"
                 % (scenario["label"], scenario["tax_total"], pct(to_decimal(scenario["share"])), note, marker)
             )
-    out.append(u"")
+        out.append(u"")
 
     reconciliation = result.get("reconciliation") or {}
     if reconciliation.get("discount_incl") not in (None, "0.00"):
@@ -100,7 +114,7 @@ def render_markdown(result, show_scenarios=True):
     unresolved = result.get("unresolved") or {}
     if unresolved.get("line_nos"):
         out.append(
-            u"**未计入区间**：第 %s 行共 %s 元商品的税率无法确定，已单列，未摊进上面的区间。"
+            u"**未计入预估**：第 %s 行共 %s 元商品的税率无法确定，已单列，没有摊进上面的数字。"
             % (u"、".join(str(n) for n in unresolved["line_nos"]), unresolved["amount_incl"])
         )
         out.append(u"")

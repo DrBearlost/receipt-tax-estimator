@@ -2,100 +2,360 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "税额估算结果（脚本 -> 用户）",
   "type": "object",
-  "required": ["receipt_id", "as_of", "rules_version", "payable_incl", "tax_range", "scenarios", "unresolved", "lines"],
+  "required": [
+    "receipt_id",
+    "as_of",
+    "rules_version",
+    "payable_incl",
+    "estimate",
+    "tax_range",
+    "scenarios",
+    "unresolved",
+    "lines"
+  ],
   "additionalProperties": false,
   "properties": {
-    "receipt_id": { "type": "string" },
-    "as_of": { "type": "string", "format": "date" },
-    "rules_version": { "type": "string" },
-    "currency": { "type": "string" },
-    "merchant": { "type": "object" },
-    "payable_incl": { "$ref": "#/definitions/money" },
-    "tax_range": {
+    "receipt_id": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "merchant": {
+      "type": "object"
+    },
+    "payable_incl": {
+      "$ref": "#/definitions/money"
+    },
+    "estimate": {
       "type": "object",
-      "description": "只统计已判定行；未判定金额在 unresolved 里单列，不并入区间",
-      "required": ["low", "high", "low_scenario", "high_scenario", "single"],
+      "description": "给用户看的单一预估值。三情景仍在 scenarios/tax_range 里，供核对。",
+      "required": [
+        "value",
+        "share",
+        "basis",
+        "basis_label",
+        "single_point"
+      ],
       "properties": {
-        "low": { "$ref": "#/definitions/money" },
-        "high": { "$ref": "#/definitions/money" },
-        "low_scenario": { "type": "string" },
-        "high_scenario": { "type": "string" },
-        "single": { "type": "boolean", "description": "票面已印税率时为 true，区间退化为单点" },
-        "share_low": { "$ref": "#/definitions/ratio" },
-        "share_high": { "$ref": "#/definitions/ratio" }
-      }
-    },
-    "scenarios": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["id", "label", "tax_total", "share", "lines_counted"],
-        "properties": {
-          "id": { "type": "string", "enum": ["general_taxpayer", "small_scale_reduced", "small_scale_3"] },
-          "label": { "type": "string" },
-          "tax_total": { "$ref": "#/definitions/money" },
-          "share": { "$ref": "#/definitions/ratio" },
-          "lines_counted": { "type": "integer" },
-          "notes": { "type": "array", "items": { "type": "string" } }
-        }
-      }
-    },
-    "assumption": { "type": ["string", "null"] },
-    "unresolved": {
-      "type": "object",
-      "required": ["amount_incl", "line_nos", "included_in_range"],
-      "properties": {
-        "amount_incl": { "$ref": "#/definitions/money" },
-        "line_nos": { "type": "array", "items": { "type": "integer" } },
-        "included_in_range": { "type": "boolean", "const": false }
-      }
-    },
-    "lines": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["line_no", "name_raw", "kind", "amount_incl", "taxable_base_incl", "confidence", "scenarios"],
-        "properties": {
-          "line_no": { "type": "integer" },
-          "name_raw": { "type": "string" },
-          "normalized": { "type": ["string", "null"] },
-          "kind": { "type": "string", "enum": ["printed", "determined", "uncertain", "unknown"] },
-          "category": { "type": ["string", "null"] },
-          "label": { "type": ["string", "null"] },
-          "candidates": { "type": "array", "items": { "type": "string" } },
-          "matched_token": { "type": ["string", "null"] },
-          "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
-          "reason": { "type": ["string", "null"] },
-          "inference": { "type": ["string", "null"] },
-          "exempt": { "type": "boolean" },
-          "amount_incl": { "$ref": "#/definitions/money" },
-          "allocated_discount_incl": { "$ref": "#/definitions/money" },
-          "taxable_base_incl": { "$ref": "#/definitions/money" },
-          "printed_rate": { "type": ["string", "null"] },
-          "printed_tax": { "type": ["string", "null"] },
-          "scenarios": {
+        "value": {
+          "$ref": "#/definitions/money"
+        },
+        "share": {
+          "$ref": "#/definitions/ratio"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "general_taxpayer",
+            "small_scale_reduced",
+            "small_scale_3"
+          ]
+        },
+        "basis_label": {
+          "type": "string"
+        },
+        "single_point": {
+          "type": "boolean",
+          "description": "票面已印税率时为 true"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
             "type": "object",
-            "description": "每行在各情景下的 rate/net/tax；未判定行为 null",
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "rate": { "type": ["string", "null"] },
-                "net": { "type": ["string", "null"] },
-                "tax": { "type": ["string", "null"] }
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/definitions/money"
               }
             }
           }
         }
       }
     },
-    "exempt": { "type": "object" },
-    "optional_excise": { "type": "array" },
-    "notices": { "type": "array" },
-    "warnings": { "type": "array", "items": { "type": "string" } },
-    "reconciliation": { "type": "object" }
+    "tax_range": {
+      "type": "object",
+      "description": "只统计已判定行；未判定金额在 unresolved 里单列，不并入区间",
+      "required": [
+        "low",
+        "high",
+        "low_scenario",
+        "high_scenario",
+        "single"
+      ],
+      "properties": {
+        "low": {
+          "$ref": "#/definitions/money"
+        },
+        "high": {
+          "$ref": "#/definitions/money"
+        },
+        "low_scenario": {
+          "type": "string"
+        },
+        "high_scenario": {
+          "type": "string"
+        },
+        "single": {
+          "type": "boolean",
+          "description": "票面已印税率时为 true，区间退化为单点"
+        },
+        "share_low": {
+          "$ref": "#/definitions/ratio"
+        },
+        "share_high": {
+          "$ref": "#/definitions/ratio"
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "tax_total",
+          "share",
+          "lines_counted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "general_taxpayer",
+              "small_scale_reduced",
+              "small_scale_3"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "tax_total": {
+            "$ref": "#/definitions/money"
+          },
+          "share": {
+            "$ref": "#/definitions/ratio"
+          },
+          "lines_counted": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "assumption": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unresolved": {
+      "type": "object",
+      "required": [
+        "amount_incl",
+        "line_nos",
+        "included_in_range"
+      ],
+      "properties": {
+        "amount_incl": {
+          "$ref": "#/definitions/money"
+        },
+        "line_nos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "included_in_range": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "line_no",
+          "name_raw",
+          "kind",
+          "amount_incl",
+          "taxable_base_incl",
+          "confidence",
+          "scenarios"
+        ],
+        "properties": {
+          "line_no": {
+            "type": "integer"
+          },
+          "name_raw": {
+            "type": "string"
+          },
+          "normalized": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "printed",
+              "determined",
+              "uncertain",
+              "unknown"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "matched_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exempt": {
+            "type": "boolean"
+          },
+          "amount_incl": {
+            "$ref": "#/definitions/money"
+          },
+          "allocated_discount_incl": {
+            "$ref": "#/definitions/money"
+          },
+          "taxable_base_incl": {
+            "$ref": "#/definitions/money"
+          },
+          "printed_rate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "printed_tax": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scenarios": {
+            "type": "object",
+            "description": "每行在各情景下的 rate/net/tax；未判定行为 null",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "net": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tax": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "exempt": {
+      "type": "object"
+    },
+    "optional_excise": {
+      "type": "array"
+    },
+    "notices": {
+      "type": "array"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reconciliation": {
+      "type": "object"
+    }
   },
   "definitions": {
-    "money": { "type": "string", "pattern": "^-?[0-9]+\\.[0-9]{2}$" },
-    "ratio": { "type": "string", "pattern": "^-?[0-9]+\\.[0-9]{6}$" }
+    "money": {
+      "type": "string",
+      "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+    },
+    "ratio": {
+      "type": "string",
+      "pattern": "^-?[0-9]+\\.[0-9]{6}$"
+    }
   }
 }

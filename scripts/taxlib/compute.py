@@ -76,7 +76,7 @@ def _scenario_totals(lines, rules, as_of):
     return results
 
 
-def estimate(receipt, rules, as_of=None):
+def estimate(receipt, rules, as_of=None, basis=None):
     captured = receipt.get("receipt") or {}
     lines_raw = receipt.get("lines") or []
     if not lines_raw:
@@ -163,12 +163,33 @@ def estimate(receipt, rules, as_of=None):
         share = (scenario["tax_total"] / payable) if payable else ZERO
         scenario["share"] = fmt_ratio(share)
 
+    point_config = rules.raw.get("point_estimate") or {}
+    basis_id = basis or point_config.get("default_scenario") or "general_taxpayer"
+    by_id = dict((item["id"], item) for item in scenarios)
+    chosen = by_id.get(basis_id)
+    if chosen is None:
+        chosen = by_id.get("general_taxpayer") or scenarios[0]
+    point = {
+        "value": fmt(chosen["tax_total"]),
+        "share": chosen["share"],
+        "basis": chosen["id"],
+        "basis_label": chosen["label"],
+        "single_point": False,
+        "reason": point_config.get("caveat"),
+    }
+
     rankable = [item for item in scenarios if item["lines_counted"] > 0]
     if not rankable:
         rankable = scenarios
     low = min(rankable, key=lambda item: item["tax_total"])
     high = max(rankable, key=lambda item: item["tax_total"])
     single = low["tax_total"] == high["tax_total"]
+    point["single_point"] = single
+    point["alternatives"] = [
+        {"id": item["id"], "label": item["label"], "value": fmt(item["tax_total"])}
+        for item in scenarios
+        if item["id"] != point["basis"]
+    ]
 
     unresolved_lines = [line for line in lines if line["kind"] in (UNCERTAIN, UNKNOWN)]
     unresolved_amount = sum((line["taxable_base_incl"] for line in unresolved_lines), ZERO)
@@ -257,6 +278,7 @@ def estimate(receipt, rules, as_of=None):
         "currency": receipt.get("currency") or "CNY",
         "merchant": merchant,
         "payable_incl": fmt(payable),
+        "estimate": point,
         "tax_range": {
             "low": fmt(low["tax_total"]),
             "high": fmt(high["tax_total"]),
