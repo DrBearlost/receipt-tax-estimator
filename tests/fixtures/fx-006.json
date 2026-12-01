@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-006",
+    "captured_on": "2026-11-22",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "某某生鲜超市(熟食档)",
+      "type_guess": "supermarket",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": {
+      "payable_incl": "40.00",
+      "printed_tax_total": null,
+      "has_rate_column": false
+    },
+    "footer_rows": [],
+    "extraction": { "overall": "high", "notes": ["刻意保留「不确定」路径的样本：熟食档属待核对类目，另有一行词表未命中"] }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "卤牛肉", "qty": "0.5", "unit": "斤", "amount_incl": "32.00" },
+    { "line_no": 2, "name_raw": "某某神秘商品", "qty": "1", "amount_incl": "5.00" },
+    { "line_no": 3, "name_raw": "矿泉水550ml", "qty": "1", "unit": "瓶", "amount_incl": "3.00" }
+  ]
+}

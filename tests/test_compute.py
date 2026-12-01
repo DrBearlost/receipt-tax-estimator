@@ -63,15 +63,22 @@ class TestFixtures(unittest.TestCase):
                     self.assertEqual(detail["tax"], want["tax_general"], msg="line %s tax" % line_no)
 
     def test_unresolved_lines_are_excluded_from_range(self):
-        result, _ = self._run("fx-001")
+        result, _ = self._run("fx-006")
         for line in result["lines"]:
             if line["kind"] in ("uncertain", "unknown"):
                 for detail in line["scenarios"].values():
                     self.assertIsNone(detail["tax"])
                     self.assertIsNone(detail["rate"])
-        # 3.10 元若按 13% 计入，上限会变成 7.18；实际应为 6.82
-        self.assertEqual(result["tax_range"]["high"], "6.82")
+        # 37.00 元若按 13% 计入，上限会从 0.35 变成 4.61
+        self.assertEqual(result["tax_range"]["high"], "0.35")
+        self.assertEqual(result["unresolved"]["amount_incl"], "37.00")
         self.assertFalse(result["unresolved"]["included_in_range"])
+
+    def test_all_lines_determined_when_rules_are_confirmed(self):
+        # v2026.12.3 把液体乳、打包费确认后，fx-001 不再有未判定行
+        result, _ = self._run("fx-001")
+        self.assertEqual(result["unresolved"]["amount_incl"], "0.00")
+        self.assertFalse([l for l in result["lines"] if l["kind"] in ("uncertain", "unknown")])
 
     def test_printed_rate_overrides_pending_rule(self):
         result, _ = self._run("fx-003")
@@ -126,8 +133,8 @@ class TestRobustness(unittest.TestCase):
         self.assertTrue(result["warnings"])
 
     def test_render_markdown_contains_key_phrases(self):
-        receipt = load("fx-001.json")
-        result = estimate(receipt, self.rules, as_of="2026-11-18")
+        receipt = load("fx-006.json")
+        result = estimate(receipt, self.rules, as_of="2026-11-22")
         text = render_markdown(result)
         self.assertIn(u"整单税额区间", text)
         self.assertIn(u"不确定", text)

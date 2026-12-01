@@ -1,18 +1,18 @@
 {
   "receipt_id": "fx-001",
-  "note": "手算预期结果。含整单折扣 -10.00、抹零 -0.05、两条免税生鲜行、一条税率待定的液体乳。",
+  "note": "手算预期结果。含整单折扣 -10.00、抹零 -0.05、两条免税生鲜行；液体乳在规则表 v2026.12.3 依 2026 年第 9 号确认为 9%。",
   "as_of": "2026-11-18",
   "payable_incl": "76.94",
   "scenarios": {
-    "general_taxpayer": "6.82",
-    "small_scale_reduced": "0.59",
-    "small_scale_3": "1.73"
+    "general_taxpayer": "7.08",
+    "small_scale_reduced": "0.62",
+    "small_scale_3": "1.82"
   },
-  "tax_range": { "low": "0.59", "high": "6.82", "single": false },
-  "unresolved": { "amount_incl": "3.10", "line_nos": [1] },
+  "tax_range": { "low": "0.62", "high": "7.08", "single": false },
+  "unresolved": { "amount_incl": "0.00", "line_nos": [] },
   "exempt_amount_incl": "14.60",
   "lines": {
-    "1": { "kind": "uncertain", "taxable_base_incl": "3.10", "rate_general": null, "tax_general": null },
+    "1": { "kind": "determined", "taxable_base_incl": "3.10", "rate_general": "0.09", "tax_general": "0.26" },
     "2": { "kind": "determined", "taxable_base_incl": "3.27", "rate_general": null, "tax_general": "0.00" },
     "3": { "kind": "determined", "taxable_base_incl": "11.33", "rate_general": null, "tax_general": "0.00" },
     "4": { "kind": "determined", "taxable_base_incl": "57.52", "rate_general": "0.13", "tax_general": "6.62" },
@@ -22,8 +22,9 @@
     "行金额合计 3.50+3.69+12.80+65.00+2.00 = 86.99",
     "整单折扣 -10.00 按行金额比例分摊：0.40 / 0.42 / 1.47 / 7.48 / 0.23（尾差 0.01 归 65.00 那行）",
     "分摊后金额：3.10 / 3.27 / 11.33 / 57.52 / 1.77，合计 76.94，与实付一致",
-    "一般纳税人：57.52/1.13=50.90 税 6.62；1.77/1.13=1.57 税 0.20；生鲜免税计 0；液体乳未判定不计 -> 6.82",
-    "小规模 1%：57.52/1.01=56.95 税 0.57；1.77/1.01=1.75 税 0.02 -> 0.59",
-    "小规模 3%：57.52/1.03=55.84 税 1.68；1.77/1.03=1.72 税 0.05 -> 1.73"
+    "液体乳 9%：3.10/1.09=2.84 税 0.26（v2026.12.2 之前标为待核对，此处曾按不确定处理）",
+    "一般纳税人：0.26+6.62+0.20 = 7.08，占 76.94 的 9.2%",
+    "小规模 1%：0.03+0.57+0.02 = 0.62",
+    "小规模 3%：0.09+1.68+0.05 = 1.82"
   ]
 }

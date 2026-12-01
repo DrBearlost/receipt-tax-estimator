@@ -1,7 +1,7 @@
 {
   "receipt_id": "fx-001",
   "as_of": "2026-11-18",
-  "rules_version": "2026.12.2",
+  "rules_version": "2026.12.3",
   "currency": "CNY",
   "merchant": {
     "name_raw": "华联生活超市(建设中路店)",
@@ -10,46 +10,44 @@
   },
   "payable_incl": "76.94",
   "tax_range": {
-    "low": "0.59",
-    "high": "6.82",
+    "low": "0.62",
+    "high": "7.08",
     "low_scenario": "small_scale_reduced",
     "high_scenario": "general_taxpayer",
     "single": false,
-    "share_low": "0.007668",
-    "share_high": "0.088640"
+    "share_low": "0.008058",
+    "share_high": "0.092020"
   },
   "scenarios": [
     {
       "id": "general_taxpayer",
       "label": "按一般纳税人法定税率",
-      "tax_total": "6.82",
-      "share": "0.088640",
-      "lines_counted": 4,
+      "tax_total": "7.08",
+      "share": "0.092020",
+      "lines_counted": 5,
       "notes": []
     },
     {
       "id": "small_scale_reduced",
       "label": "按小规模纳税人减按 1%",
-      "tax_total": "0.59",
-      "share": "0.007668",
-      "lines_counted": 4,
+      "tax_total": "0.62",
+      "share": "0.008058",
+      "lines_counted": 5,
       "notes": []
     },
     {
       "id": "small_scale_3",
       "label": "按小规模纳税人 3% 征收率",
-      "tax_total": "1.73",
-      "share": "0.022485",
-      "lines_counted": 4,
+      "tax_total": "1.82",
+      "share": "0.023655",
+      "lines_counted": 5,
       "notes": []
     }
   ],
   "assumption": "本表按「该商家当月销售额已超过小规模纳税人起征点」计算，未覆盖免税情形；起征点本身也是阶段性政策（至 2027-12-31）。",
   "unresolved": {
-    "amount_incl": "3.10",
-    "line_nos": [
-      1
-    ],
+    "amount_incl": "0.00",
+    "line_nos": [],
     "included_in_range": false
   },
   "lines": [
@@ -57,16 +55,15 @@
       "line_no": 1,
       "name_raw": "蒙牛纯奶250",
       "normalized": "蒙牛纯奶",
-      "kind": "uncertain",
+      "kind": "determined",
       "category": "food.dairy.liquid_milk",
       "label": "液体乳（纯奶 / 灭菌乳 / 巴氏奶）",
       "candidates": [
-        "food.dairy.liquid_milk",
-        "food.dairy.yogurt"
+        "food.dairy.liquid_milk"
       ],
       "matched_token": "纯奶",
-      "confidence": "low",
-      "reason": "液体乳可按农产品 9%，调制乳/含乳饮料为 13%；小票只印简称时无法判定，未核实前不给单一税率。",
+      "confidence": "medium",
+      "reason": "票面写“纯牛奶/灭菌乳/巴氏奶”时按 9%；写“调制乳/早餐奶/乳饮料/酸奶”时按 13%。",
       "inference": null,
       "exempt": false,
       "amount_incl": "3.50",
@@ -76,19 +73,19 @@
       "printed_tax": null,
       "scenarios": {
         "general_taxpayer": {
-          "rate": null,
-          "net": null,
-          "tax": null
+          "rate": "0.09",
+          "net": "2.84",
+          "tax": "0.26"
         },
         "small_scale_reduced": {
-          "rate": null,
-          "net": null,
-          "tax": null
+          "rate": "0.01",
+          "net": "3.07",
+          "tax": "0.03"
         },
         "small_scale_3": {
-          "rate": null,
-          "net": null,
-          "tax": null
+          "rate": "0.03",
+          "net": "3.01",
+          "tax": "0.09"
         }
       }
     },

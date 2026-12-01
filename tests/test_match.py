@@ -35,10 +35,23 @@ class TestMatch(unittest.TestCase):
         return self.matcher.match(name, merchant_type, unit)
 
     def test_uncertain_when_rule_is_draft(self):
-        result = self.match(u"蒙牛纯奶250")
+        result = self.match(u"卤牛肉")
         self.assertEqual(result["kind"], "uncertain")
-        self.assertIn("food.dairy.liquid_milk", [c.id for c in result["candidates"]])
+        self.assertIn("food.cooked.deli", [c.id for c in result["candidates"]])
         self.assertTrue(result["reason"])
+
+    def test_liquid_milk_confirmed_by_scope_announcement(self):
+        # 财政部 税务总局公告 2026 年第 9 号：巴氏杀菌乳、灭菌乳属 9% 农产品
+        result = self.match(u"蒙牛纯奶250")
+        self.assertEqual(result["kind"], "determined")
+        self.assertEqual(result["category"].id, "food.dairy.liquid_milk")
+        self.assertFalse(result["category"].exempt)
+
+    def test_modified_milk_is_13_percent(self):
+        # 调制乳（GB 25191）不属农产品
+        result = self.match(u"调味乳饮料")
+        self.assertEqual(result["category"].id, "food.dairy.yogurt")
+        self.assertEqual(str(result["category"].vat["general_rate"]), "0.13")
 
     def test_exempt_vegetable(self):
         result = self.match(u"土豆 1.230kg")
@@ -114,6 +127,27 @@ class TestMatch(unittest.TestCase):
         result = self.match(u"大厅茶位", "restaurant", u"位")
         self.assertEqual(result["category"].id, "dining.service")
         self.assertIsNone(result["inference"])
+
+    def test_verification_regressions(self):
+        # 以下六条都是按 2026 年第 9 号附件 1 原文修正过的分类
+        cases = [
+            (u"腊肉", "food.meat.processed_uncooked"),      # 肉类生制品属 9% 农产品，不免税
+            (u"咸鸭蛋", "food.meat.processed_uncooked"),    # 经加工的蛋属 9% 农产品
+            (u"干贝", "food.fresh.aquatic"),                # 干制水产品属 9% 农产品
+            (u"葡萄干", "food.fresh.fruit"),                # 果干属 9% 农产品
+            (u"花椒油", "food.edible_oil"),                 # 9% 植物油列举含花椒油
+            (u"豆腐", "food.frozen_processed"),             # 豆制品不属农产品，13%
+        ]
+        for name, expect in cases:
+            with self.subTest(name=name):
+                result = self.match(name)
+                self.assertEqual(result["kind"], "determined", msg=name)
+                self.assertEqual(result["category"].id, expect, msg=name)
+
+    def test_pickled_vegetable_stays_uncertain(self):
+        # 腌菜属 9% 农产品范围，但能否享受 137 号流通免税有分歧
+        result = self.match(u"榨菜")
+        self.assertEqual(result["kind"], "uncertain")
 
     def test_every_category_has_match_tokens(self):
         for category in self.rules.categories:

@@ -1,0 +1,25 @@
+{
+  "receipt_id": "fx-006",
+  "note": "手算预期结果。专门覆盖「不确定」路径：卤牛肉落在待核对的熟食类目，另一行词表未命中，两行都不进区间。",
+  "as_of": "2026-11-22",
+  "payable_incl": "40.00",
+  "scenarios": {
+    "general_taxpayer": "0.35",
+    "small_scale_reduced": "0.03",
+    "small_scale_3": "0.09"
+  },
+  "tax_range": { "low": "0.03", "high": "0.35", "single": false },
+  "unresolved": { "amount_incl": "37.00", "line_nos": [1, 2] },
+  "exempt_amount_incl": "0.00",
+  "lines": {
+    "1": { "kind": "uncertain", "taxable_base_incl": "32.00", "rate_general": null, "tax_general": null },
+    "2": { "kind": "unknown", "taxable_base_incl": "5.00", "rate_general": null, "tax_general": null },
+    "3": { "kind": "determined", "taxable_base_incl": "3.00", "rate_general": "0.13", "tax_general": "0.35" }
+  },
+  "hand_calc": [
+    "只有第 3 行可判定：3.00/1.13=2.65 税 0.35，占总实付 40.00 的 0.9%",
+    "小规模 1%：3.00/1.01=2.97 税 0.03；小规模 3%：3.00/1.03=2.91 税 0.09",
+    "第 1、2 行合计 37.00 不进区间，单独列在 unresolved",
+    "若把 37.00 按 13% 塞进区间，上限会变成 4.61，区间就不可解释了"
+  ]
+}
