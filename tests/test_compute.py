@@ -1,0 +1,139 @@
+# -*- coding: utf-8 -*-
+import copy
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+from taxlib.compute import estimate  # noqa: E402
+from taxlib.render import render_markdown  # noqa: E402
+from taxlib.rules import load_rules  # noqa: E402
+
+FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+
+
+def load(name):
+    with open(os.path.join(FIXTURES, name), "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class TestFixtures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = load_rules()
+
+    def _run(self, receipt_id):
+        receipt = load(receipt_id + ".json")
+        expected = load(receipt_id + ".expected.json")
+        result = estimate(receipt, self.rules, as_of=expected["as_of"])
+        return result, expected
+
+    def test_fixtures_match_hand_calc(self):
+        receipt_ids = sorted(
+            os.path.splitext(name)[0]
+            for name in os.listdir(FIXTURES)
+            if name.startswith("fx-") and name.endswith(".json") and ".expected." not in name
+        )
+        self.assertTrue(receipt_ids)
+        for receipt_id in receipt_ids:
+            with self.subTest(receipt_id=receipt_id):
+                result, expected = self._run(receipt_id)
+                self.assertEqual(result["payable_incl"], expected["payable_incl"])
+                totals = dict((item["id"], item["tax_total"]) for item in result["scenarios"])
+                self.assertEqual(totals, expected["scenarios"])
+                self.assertEqual(result["tax_range"]["low"], expected["tax_range"]["low"])
+                self.assertEqual(result["tax_range"]["high"], expected["tax_range"]["high"])
+                self.assertEqual(result["tax_range"]["single"], expected["tax_range"]["single"])
+                self.assertEqual(result["unresolved"]["amount_incl"], expected["unresolved"]["amount_incl"])
+                self.assertEqual(result["unresolved"]["line_nos"], expected["unresolved"]["line_nos"])
+                self.assertEqual(result["exempt"]["amount_incl"], expected["exempt_amount_incl"])
+                self.assertTrue(result["reconciliation"]["reconciled"])
+
+                by_no = dict((line["line_no"], line) for line in result["lines"])
+                for line_no, want in expected["lines"].items():
+                    line = by_no[int(line_no)]
+                    self.assertEqual(line["kind"], want["kind"], msg="line %s kind" % line_no)
+                    self.assertEqual(line["taxable_base_incl"], want["taxable_base_incl"],
+                                     msg="line %s base" % line_no)
+                    detail = line["scenarios"]["general_taxpayer"]
+                    self.assertEqual(detail["rate"], want["rate_general"], msg="line %s rate" % line_no)
+                    self.assertEqual(detail["tax"], want["tax_general"], msg="line %s tax" % line_no)
+
+    def test_unresolved_lines_are_excluded_from_range(self):
+        result, _ = self._run("fx-001")
+        for line in result["lines"]:
+            if line["kind"] in ("uncertain", "unknown"):
+                for detail in line["scenarios"].values():
+                    self.assertIsNone(detail["tax"])
+                    self.assertIsNone(detail["rate"])
+        # 3.10 元若按 13% 计入，上限会变成 7.18；实际应为 6.82
+        self.assertEqual(result["tax_range"]["high"], "6.82")
+        self.assertFalse(result["unresolved"]["included_in_range"])
+
+    def test_printed_rate_overrides_pending_rule(self):
+        result, _ = self._run("fx-003")
+        self.assertEqual(result["tax_range"]["single"], True)
+        self.assertEqual(result["unresolved"]["amount_incl"], "0.00")
+        self.assertEqual(result["lines"][1]["kind"], "printed")
+
+
+class TestPolicyDates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = load_rules()
+
+    def test_expired_exemption_degrades_to_uncertain(self):
+        receipt = load("fx-001.json")
+        result = estimate(receipt, self.rules, as_of="2028-01-01")
+        by_no = dict((line["line_no"], line) for line in result["lines"])
+        # 蔬菜、鲜活肉蛋的免税结论有效期到 2027-12-31
+        self.assertEqual(by_no[2]["kind"], "uncertain")
+        self.assertEqual(by_no[3]["kind"], "uncertain")
+        self.assertIn(u"有效期", by_no[2]["reason"])
+
+    def test_reduced_rate_falls_back_after_expiry(self):
+        receipt = load("fx-001.json")
+        result = estimate(receipt, self.rules, as_of="2028-01-01")
+        totals = dict((item["id"], item["tax_total"]) for item in result["scenarios"])
+        self.assertEqual(totals["small_scale_reduced"], totals["small_scale_3"])
+        notes = dict((item["id"], item["notes"]) for item in result["scenarios"])
+        self.assertTrue(notes["small_scale_reduced"])
+
+    def test_review_due_warning(self):
+        receipt = load("fx-001.json")
+        result = estimate(receipt, self.rules, as_of="2028-01-01")
+        self.assertTrue(any(u"复核" in item for item in result["warnings"]))
+
+
+class TestRobustness(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = load_rules()
+
+    def test_empty_lines_raise(self):
+        with self.assertRaises(ValueError):
+            estimate({"receipt": {"id": "x"}, "lines": []}, self.rules)
+
+    def test_reconciliation_mismatch_is_reported(self):
+        receipt = load("fx-002.json")
+        broken = copy.deepcopy(receipt)
+        broken["receipt"]["printed"]["payable_incl"] = "50.00"
+        result = estimate(broken, self.rules, as_of="2026-11-20")
+        self.assertFalse(result["reconciliation"]["reconciled"])
+        self.assertTrue(result["warnings"])
+
+    def test_render_markdown_contains_key_phrases(self):
+        receipt = load("fx-001.json")
+        result = estimate(receipt, self.rules, as_of="2026-11-18")
+        text = render_markdown(result)
+        self.assertIn(u"整单税额区间", text)
+        self.assertIn(u"不确定", text)
+        self.assertIn(u"索要发票", text)
+        self.assertNotIn(u"抱歉", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

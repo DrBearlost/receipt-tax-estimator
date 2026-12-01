@@ -1,0 +1,790 @@
+{
+  "version": "2026.12.2",
+  "schema_version": "1.0",
+  "currency": "CNY",
+  "verified_on": "2026-12-02",
+  "next_review_due": "2027-11-30",
+  "review_note": "三处关键政策均于 2027-12-31 到期：小规模减按1%（2023年第19号）、蔬菜流通免税（财税〔2011〕137号）、鲜活肉蛋流通免税（财税〔2012〕75号，经2026年第10号衔接）。到期前必须复核本表并发布新版本，否则 as_of 超过有效期后相关类目会自动降级为「不确定」。",
+  "policy_baseline": {
+    "law": "《中华人民共和国增值税法》及其实施条例",
+    "law_effective_from": "2026-01-01",
+    "rates": ["0.13", "0.09", "0.06", "0"],
+    "small_scale_collection_rate": "0.03",
+    "reduced_collection_rate": "0.01",
+    "reduced_collection_valid_to": "2027-12-31",
+    "small_scale_monthly_threshold": "100000.00",
+    "threshold_valid_to": "2027-12-31"
+  },
+  "dining_context": {
+    "note": "餐饮小票的计量单位本身就是证据：一碗/一份/一位 是按餐饮服务提供的，而不是在卖农产品。单位命中时优先于关键词匹配，但商品名里出现包装标识（瓶/罐/盒装等）则不适用。",
+    "service_units": ["份", "例", "位", "碗", "碟", "锅", "串", "笼", "盅", "扎", "壶", "盘", "煲", "钵", "打", "条", "只", "笼仔"],
+    "packaged_markers": ["瓶", "罐", "听", "盒装", "袋装", "瓶装", "罐装", "条装", "整箱", "礼盒", "预包装", "真空"],
+    "applies_to_merchant_types": ["restaurant"]
+  },
+  "assumption_note": "本表按「该商家当月销售额已超过小规模纳税人起征点」计算，未覆盖免税情形；起征点本身也是阶段性政策（至 2027-12-31）。",
+  "scenarios": [
+    {
+      "id": "general_taxpayer",
+      "label": "按一般纳税人法定税率",
+      "rate_field": "general_rate",
+      "primary": true,
+      "basis": "《增值税法》第十条：货物 13%，列举货物（农产品、食用植物油、食用盐等）9%，服务与无形资产 6%"
+    },
+    {
+      "id": "small_scale_reduced",
+      "label": "按小规模纳税人减按 1%",
+      "rate_field": "reduced_collection_rate",
+      "until_field": "reduced_collection_valid_to",
+      "basis": "财政部 税务总局公告 2023 年第 19 号，执行至 2027-12-31"
+    },
+    {
+      "id": "small_scale_3",
+      "label": "按小规模纳税人 3% 征收率",
+      "rate_field": "small_scale_rate",
+      "basis": "《增值税法》：小规模纳税人征收率 3%"
+    }
+  ],
+  "authorities": {
+    "vat_law_art10": {
+      "doc": "《中华人民共和国增值税法》第十条",
+      "url": "https://znhd.beijing.chinatax.gov.cn:8443/znhdzsknsrd/detail?id=681970",
+      "quote": "纳税人销售货物、加工修理修配服务、有形动产租赁服务，进口货物，税率为百分之十三；销售农产品、食用植物油、食用盐、自来水、暖气、煤气、图书、报纸、杂志等货物，税率为百分之九；销售服务、无形资产，税率为百分之六；出口货物，税率为零。",
+      "retrieved_on": "2026-12-02"
+    },
+    "vat_law_rate_diagram": {
+      "doc": "国家税务总局《一图了解：增值税法及其实施条例新变化》（征收率部分）",
+      "url": "https://shanghai.chinatax.gov.cn/gate/big5/shanghai.chinatax.gov.cn/jdtax/ztzl/yshj/sycz/202603/t479820.html",
+      "quote": "现行13%、9%、6%三档税率不变，小规模纳税人简易计税征收率统一为3%并法定化。",
+      "retrieved_on": "2026-12-02"
+    },
+    "mofta_2023_19": {
+      "doc": "财政部 税务总局公告 2023 年第 19 号《关于增值税小规模纳税人减免增值税政策的公告》",
+      "url": "https://www.gov.cn/zhengce/zhengceku/202308/content_6896287.htm",
+      "quote": "增值税小规模纳税人适用3%征收率的应税销售收入，减按1%征收率征收增值税；本公告执行至2027年12月31日。",
+      "retrieved_on": "2026-12-02"
+    },
+    "mofta_2026_10": {
+      "doc": "财政部 税务总局公告 2026 年第 10 号《关于增值税法施行后增值税优惠政策衔接事项的公告》",
+      "url": "http://qinghai.chinatax.gov.cn/web/zxhb/202611/fd9e66ce11124b3ebbe85a2370031ef2.shtml",
+      "quote": "自2026年1月1日至2027年12月31日，财税〔2011〕137号文件中的免征增值税政策继续实施。",
+      "retrieved_on": "2026-12-02"
+    },
+    "mofta_2026_10_meat": {
+      "doc": "财政部 税务总局公告 2026 年第 10 号（鲜活肉蛋部分）",
+      "url": "https://guizhou.chinatax.gov.cn/wjjb/rdwd/202610/t20261014_90988133.html",
+      "quote": "自2026年1月1日至2027年12月31日，财税〔2012〕75号文件中的免征增值税政策继续实施。",
+      "retrieved_on": "2026-12-02"
+    },
+    "caishui_2011_137": {
+      "doc": "《财政部 国家税务总局关于免征蔬菜流通环节增值税有关问题的通知》（财税〔2011〕137号）",
+      "url": "https://shenzhen.chinatax.gov.cn/sztax/xwdt/ztzl/12366nsfwrx/12366rdwt/202610/85bba01ba13447e3921c2e49b01baee3.shtml",
+      "quote": "对从事蔬菜批发、零售的纳税人销售的蔬菜免征增值税。各种蔬菜罐头不属于本通知所述蔬菜的范围。",
+      "retrieved_on": "2026-12-02"
+    },
+    "caishui_2012_75": {
+      "doc": "《财政部 国家税务总局关于免征部分鲜活肉蛋产品流通环节增值税政策的通知》（财税〔2012〕75号）",
+      "url": "https://guangxi.chinatax.gov.cn/nsfw/bszx/nszx_detail.html?metadataid=12381",
+      "quote": "对从事农产品批发、零售的纳税人销售的部分鲜活肉蛋产品免征增值税。",
+      "retrieved_on": "2026-12-02"
+    },
+    "agri_scope_1995": {
+      "doc": "《农业产品征税范围注释》（财税字〔1995〕52号）",
+      "locator": "国家税务总局政策法规库检索『农业产品征税范围注释』",
+      "quote": "农业产品是指种植业、养殖业、林业、牧业、水产业生产的各种植物、动物的初级产品。"
+    },
+    "rate_table_2026": {
+      "doc": "国家税务总局《2026 最新增值税税率表》",
+      "url": "https://tianjin.chinatax.gov.cn/11200000000/0300/030003/20260316141027984.shtml",
+      "quote": "销售或者进口下列货物：1.农产品、食用植物油、食用盐；……税率为 9%。",
+      "retrieved_on": "2026-12-02"
+    },
+    "excise_regulation": {
+      "doc": "《中华人民共和国消费税暂行条例》及其实施细则",
+      "locator": "国家税务总局政策法规库检索『消费税暂行条例』",
+      "quote": "消费税在生产、委托加工和进口环节缴纳；金银首饰、铂金首饰和钻石及钻石饰品在零售环节缴纳。"
+    },
+    "excise_jewelry_1994_95": {
+      "doc": "《财政部 国家税务总局关于金银首饰等货物征收消费税问题的通知》（财税字〔1994〕95号）",
+      "locator": "国家税务总局政策法规库检索『金银首饰 消费税』",
+      "quote": "金银首饰、铂金首饰和钻石及钻石饰品消费税税率 5%，在零售环节征收。"
+    },
+    "consumption_tax_list": {
+      "doc": "《消费税税目税率表》（现行）",
+      "locator": "国家税务总局政策法规库检索『消费税税目税率表』",
+      "quote": "烟、酒、高档化妆品、贵重首饰及珠宝玉石、成品油、小汽车等 15 个税目。"
+    }
+  },
+  "categories": [
+    {
+      "id": "food.grain",
+      "label": "粮食及生制米面",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "粮食、面粉、挂面按农产品 9%；面包、饼干、方便面、速冻面点属加工食品 13%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["大米", "粳米", "籼米", "糯米", "小米", "面粉", "挂面", "面条", "杂粮", "意面", "荞麦面", "玉米面", "高筋粉", "中筋粉", "低筋粉"],
+        "exclude_any": ["面包", "饼干", "蛋糕", "方便面", "速冻", "水饺", "馒头", "包子"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "agri_scope_1995", "rate_table_2026"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.edible_oil",
+      "label": "食用植物油",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "食用植物油 9%；辣椒油、花椒油等调味油按调味品 13%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["大豆油", "花生油", "菜籽油", "玉米油", "调和油", "葵花籽油", "葵花油", "橄榄油", "香油", "芝麻油", "食用油", "植物油", "稻米油", "亚麻籽油"],
+        "exclude_any": ["辣椒油", "花椒油", "香油精"],
+        "brands": ["金龙鱼", "福临门", "鲁花", "胡姬花", "多力"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "rate_table_2026"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.edible_salt",
+      "label": "食用盐",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["食用盐", "加碘盐", "无碘盐", "精制盐", "海盐", "湖盐", "低钠盐"],
+        "exclude_any": ["浴盐", "盐焗"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "rate_table_2026"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.fresh.vegetable",
+      "label": "鲜蔬菜（流通环节免税）",
+      "parent": "food",
+      "vat": {
+        "general_rate": null,
+        "small_scale_rate": null,
+        "reduced_collection_rate": null,
+        "exempt": true,
+        "valid_from": "2012-01-01",
+        "valid_to": "2027-12-31",
+        "boundary_note": "批发、零售环节免征；蔬菜罐头不免税。经挑选、清洗、切分、晾晒、包装、脱水、冷藏、冷冻加工的蔬菜仍属蔬菜；腌制、酱制蔬菜是否属蔬菜存在解释空间，本表按不免税处理。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["土豆", "马铃薯", "白菜", "大白菜", "小白菜", "西红柿", "番茄", "黄瓜", "青菜", "菠菜", "萝卜", "胡萝卜", "白萝卜", "茄子", "辣椒", "青椒", "尖椒", "豆角", "生菜", "西兰花", "花菜", "菜花", "芹菜", "韭菜", "蒜苔", "蒜苗", "大蒜", "生姜", "大葱", "小葱", "洋葱", "蘑菇", "香菇", "平菇", "金针菇", "豆芽", "莲藕", "冬瓜", "南瓜", "丝瓜", "苦瓜", "山药", "红薯", "芋头", "毛豆", "豌豆", "莴笋", "油麦菜", "包菜", "卷心菜", "空心菜", "茼蒿", "芦笋", "秋葵", "玉米棒", "鲜玉米"],
+        "exclude_any": ["罐头", "酸菜", "泡菜", "腌菜", "咸菜", "榨菜", "酱菜", "薯片", "薯条", "蔬菜汁"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["caishui_2011_137", "mofta_2026_10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.fresh.meat_egg",
+      "label": "鲜活肉蛋产品（流通环节免税）",
+      "parent": "food",
+      "vat": {
+        "general_rate": null,
+        "small_scale_rate": null,
+        "reduced_collection_rate": null,
+        "exempt": true,
+        "valid_from": "2012-10-01",
+        "valid_to": "2027-12-31",
+        "boundary_note": "免税范围限于猪、牛、羊、鸡、鸭、鹅的鲜肉、冷藏肉、冷冻肉及鲜蛋；熟制、腌制、腊制、罐头等加工品不免税。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["猪肉", "牛肉", "羊肉", "鸡肉", "鸭肉", "鹅肉", "鸡蛋", "鸭蛋", "鹅蛋", "鲜蛋", "里脊", "五花肉", "排骨", "鸡翅", "鸡腿", "鸡胸", "牛腩", "猪蹄", "猪肝", "猪肘", "羊排", "整鸡", "土鸡蛋", "笨鸡蛋"],
+        "exclude_any": ["熟食", "卤", "酱", "腊", "香肠", "火腿", "肉丸", "罐头", "培根", "肉干", "肉松", "肉脯", "咸蛋", "皮蛋", "松花蛋", "茶叶蛋", "卤蛋"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["caishui_2012_75", "mofta_2026_10_meat"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.fresh.aquatic",
+      "label": "鲜活水产品",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "水产品按农产品 9%，不享受蔬菜、鲜活肉蛋那样的流通环节免税。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["鲫鱼", "草鱼", "鲤鱼", "带鱼", "鲈鱼", "黄花鱼", "虾", "基围虾", "蟹", "大闸蟹", "蛤", "花蛤", "贝", "扇贝", "鱿鱼", "海带", "生蚝", "牡蛎", "三文鱼", "巴沙鱼"],
+        "exclude_any": ["鱼丸", "鱼豆腐", "鱼干", "罐头", "熟", "烤鱼", "水煮"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "agri_scope_1995"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.fresh.fruit",
+      "label": "鲜果",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "鲜果按农产品 9%；蔬菜的流通环节免税政策不适用于水果，这是一个常见误解。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["苹果", "香蕉", "橙", "梨", "葡萄", "西瓜", "草莓", "芒果", "猕猴桃", "柑橘", "砂糖橘", "柚子", "桃", "李子", "樱桃", "蓝莓", "火龙果", "哈密瓜", "柠檬", "石榴"],
+        "exclude_any": ["果汁", "果干", "果脯", "蜜饯", "果酱", "罐头", "水果捞", "果切拼盘"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "agri_scope_1995"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.dairy.liquid_milk",
+      "label": "液体乳（纯奶 / 灭菌乳 / 巴氏奶）",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "鲜奶经净化、杀菌、灭菌等简单加工仍按农产品 9%；但调味乳、调制乳、含乳饮料按 13%，小票简称通常无法区分。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["纯奶", "纯牛奶", "鲜奶", "巴氏奶", "巴氏鲜奶", "灭菌乳", "牛乳", "全脂奶", "脱脂奶", "低脂奶", "有机奶"],
+        "exclude_any": ["酸奶", "乳饮料", "含乳饮料", "乳酸菌", "奶粉", "奶片", "调味乳", "早餐奶", "奶昔", "冰淇淋", "雪糕"],
+        "brands": ["蒙牛", "伊利", "光明", "君乐宝", "三元", "新希望", "完达山"]
+      },
+      "confidence": "low",
+      "ambiguous_with": ["food.dairy.yogurt"],
+      "ambiguity_note": "液体乳可按农产品 9%，调制乳/含乳饮料为 13%；小票只印简称时无法判定，未核实前不给单一税率。",
+      "cites": ["agri_scope_1995", "vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "draft"
+    },
+    {
+      "id": "food.dairy.yogurt",
+      "label": "发酵乳及含乳饮料",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "酸奶、乳饮料、调味乳不属初级农产品，按 13%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["酸奶", "发酵乳", "乳饮料", "含乳饮料", "乳酸菌", "早餐奶", "调味乳", "奶昔", "优酸乳", "果粒奶"],
+        "exclude_any": ["奶粉"],
+        "brands": ["安慕希", "纯甄", "莫斯利安", "优酸乳"]
+      },
+      "confidence": "medium",
+      "ambiguous_with": ["food.dairy.liquid_milk"],
+      "ambiguity_note": "与液体乳的边界依赖产品执行标准，名称含「酸奶 / 乳饮料」时按 13%。",
+      "cites": ["agri_scope_1995", "vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.beverage.packaged",
+      "label": "包装饮料（含瓶装水）",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "瓶装、桶装饮用水属 13% 货物；管道自来水才是 9%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["可乐", "雪碧", "芬达", "矿泉水", "纯净水", "饮用水", "苏打水", "气泡水", "果汁", "茶饮", "冰红茶", "绿茶饮料", "乌龙茶", "功能饮料", "能量饮料", "凉茶", "汽水", "运动饮料", "椰汁", "豆奶", "酸梅汤", "咖啡饮料", "奶茶"],
+        "exclude_any": ["茶叶", "茶包", "罐装啤酒", "啤酒"],
+        "brands": ["农夫山泉", "怡宝", "娃哈哈", "可口可乐", "百事", "元气森林", "康师傅", "统一"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.alcohol",
+      "label": "酒类",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": {
+        "applies": true,
+        "stage": "production",
+        "retail_recoverable": false,
+        "rate_verified": false,
+        "hint": "酒类另含消费税，在生产（进口）环节按从价或从量征收，已包含在零售价里但无法从零售价反推，本表不给数字。"
+      },
+      "match": {
+        "include_any": ["啤酒", "白酒", "红酒", "葡萄酒", "黄酒", "果酒", "预调酒", "米酒", "清酒", "威士忌", "伏特加", "白兰地", "二锅头", "料酒"],
+        "exclude_any": ["酒心巧克力"],
+        "brands": ["青岛", "雪花", "燕京", "百威", "科罗娜", "茅台", "五粮液", "泸州老窖"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "consumption_tax_list", "excise_regulation"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.tobacco",
+      "label": "卷烟及烟草制品",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": {
+        "applies": true,
+        "stage": "wholesale",
+        "retail_recoverable": false,
+        "rate_verified": false,
+        "hint": "卷烟消费税在生产和批发环节征收，零售环节不再加征；零售价里已含这部分税，但无法从零售价准确反推。"
+      },
+      "match": {
+        "include_any": ["香烟", "卷烟", "雪茄", "烟丝", "软包", "硬包", "细支", "薄荷烟", "中华烟"],
+        "exclude_any": ["烟灰缸", "烟盒", "电子烟弹", "戒烟"],
+        "brands": ["中华", "玉溪", "利群", "红塔山", "黄鹤楼", "芙蓉王", "云烟", "南京", "双喜", "苏烟", "黄金叶", "中南海"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": "「软包 / 硬包」既是包装描述也是卷烟行话，超市小票上通常指卷烟，但遇其他商品需人工确认。",
+      "cites": ["vat_law_art10", "consumption_tax_list", "excise_regulation"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.snack",
+      "label": "休闲食品与烘焙",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["薯片", "饼干", "面包", "蛋糕", "糖果", "巧克力", "坚果", "瓜子", "花生", "话梅", "果冻", "膨化", "辣条", "牛肉干", "猪肉脯", "肉松", "蛋糕卷", "吐司", "桃酥", "沙琪玛", "蛋卷", "爆米花"],
+        "exclude_any": ["花生油", "瓜子油"],
+        "brands": ["乐事", "奥利奥", "好丽友", "三只松鼠", "良品铺子", "百草味"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "food.cooked.deli",
+      "label": "熟食 / 现制现售",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "超市现制现售的熟食、凉菜按货物 13% 还是餐饮服务 6%，实务中存在分歧，取决于是否提供就餐场所与服务的判定。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["熟食", "卤味", "卤肉", "酱货", "酱肉", "酱牛肉", "凉菜", "凉拌", "拌菜", "烧鸡", "烤鸭", "炸鸡", "烤肉", "现制", "现做", "关东煮", "烤肠", "手抓饼", "煎饼", "盒饭", "便当"],
+        "exclude_any": ["罐头", "真空包装"],
+        "brands": []
+      },
+      "confidence": "low",
+      "ambiguous_with": ["dining.service"],
+      "ambiguity_note": "现制现售熟食可能按货物 13%，也可能按餐饮服务 6%，小票无法体现经营方式，未核实前不给单一税率。",
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "draft"
+    },
+    {
+      "id": "food.frozen_processed",
+      "label": "速冻食品、调味品与加工食品",
+      "parent": "food",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["速冻", "水饺", "汤圆", "馄饨", "包子", "馒头", "火腿肠", "香肠", "培根", "肉丸", "鱼丸", "罐头", "榨菜", "咸菜", "酱菜", "豆腐", "豆干", "腐竹", "豆浆", "酱油", "生抽", "老抽", "食醋", "香醋", "味精", "鸡精", "辣椒酱", "番茄酱", "蚝油", "火锅底料", "方便面", "自热火锅"],
+        "exclude_any": ["豆腐脑"],
+        "brands": ["湾仔码头", "思念", "三全", "海天", "李锦记", "老干妈"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "household.daily_chem",
+      "label": "日化、清洁与纸品",
+      "parent": "household",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["洗发水", "洗发露", "沐浴露", "护发素", "洗衣液", "洗衣粉", "洗衣凝珠", "洗洁精", "牙膏", "牙刷", "香皂", "肥皂", "洗手液", "湿巾", "纸巾", "卫生纸", "抽纸", "面巾纸", "厨房纸", "垃圾袋", "保鲜膜", "保鲜袋", "洁厕", "消毒液", "柔顺剂"],
+        "exclude_any": ["电动牙刷", "冲牙器"],
+        "brands": ["海飞丝", "潘婷", "舒肤佳", "蓝月亮", "立白", "维达", "心相印", "清风"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "household.plastic_bag",
+      "label": "塑料购物袋",
+      "parent": "household",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "限塑令后塑料袋多为有偿提供，按货物 13%；与餐饮服务同时提供时的归属存在争议。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["购物袋", "塑料袋", "环保袋", "手提袋", "连卷袋"],
+        "exclude_any": [],
+        "brands": []
+      },
+      "confidence": "medium",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "household.general",
+      "label": "日用百货与小家电",
+      "parent": "household",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["电池", "灯泡", "雨伞", "拖鞋", "毛巾", "保鲜盒", "衣架", "水杯", "保温杯", "锅", "菜刀", "砧板", "插座", "充电线", "数据线", "针线", "胶带", "笔记本", "签字笔", "铅笔", "橡皮", "文件夹"],
+        "exclude_any": [],
+        "brands": ["南孚", "公牛"]
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "book.print",
+      "label": "图书、报纸、期刊",
+      "parent": "book",
+      "vat": {
+        "general_rate": "0.09",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "图书、报纸、杂志、音像制品、电子出版物按 9%；笔记本、文具按 13%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["图书", "书籍", "杂志", "期刊", "报纸", "教辅", "绘本", "字帖", "地图册", "字典", "词典", "漫画书"],
+        "exclude_any": ["笔记本", "手账", "书签", "书架"],
+        "brands": []
+      },
+      "confidence": "high",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "rate_table_2026"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "luxury.cosmetics",
+      "label": "化妆品与护肤",
+      "parent": "luxury",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "增值税一律 13%；只有高档化妆品才另征消费税。"
+      },
+      "excise": {
+        "applies": true,
+        "stage": "production",
+        "retail_recoverable": false,
+        "rate_verified": false,
+        "hint": "高档化妆品另含消费税，在生产（进口）环节征收；是否属「高档」以出厂价判定，零售小票无法判断，故不给数字。"
+      },
+      "match": {
+        "include_any": ["口红", "香水", "粉底", "眼影", "睫毛膏", "腮红", "面膜", "精华", "面霜", "乳液", "爽肤水", "防晒", "卸妆", "洗面奶", "BB霜", "气垫", "眼线"],
+        "exclude_any": ["化妆棉", "化妆刷"],
+        "brands": ["兰蔻", "雅诗兰黛", "迪奥", "香奈儿", "欧莱雅", "资生堂", "SKII"]
+      },
+      "confidence": "medium",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "consumption_tax_list"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "jewelry.precious",
+      "label": "金银首饰与钻石饰品",
+      "parent": "jewelry",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": null
+      },
+      "excise": {
+        "applies": true,
+        "stage": "retail",
+        "rate": "0.05",
+        "retail_recoverable": true,
+        "rate_verified": false,
+        "hint": "金银首饰、铂金首饰、钻石及钻石饰品的消费税在零售环节从价 5% 征收，计税依据为不含增值税销售额，是少数可以反推的消费税。本表把税率数值标为未核实，核实后将 rate_verified 置 true 即开启这一行的估算。"
+      },
+      "match": {
+        "include_any": ["黄金", "铂金", "足金", "千足金", "K金", "钻戒", "钻石", "项链", "手镯", "戒指", "耳环", "耳钉", "吊坠", "金条", "银饰"],
+        "exclude_any": ["镀金", "包金", "首饰盒"],
+        "brands": ["周大福", "周生生", "老凤祥", "六福", "中国黄金"]
+      },
+      "confidence": "medium",
+      "ambiguous_with": [],
+      "ambiguity_note": null,
+      "cites": ["vat_law_art10", "excise_regulation", "excise_jewelry_1994_95"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "dining.service",
+      "label": "餐饮服务",
+      "parent": "dining",
+      "vat": {
+        "general_rate": "0.06",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "提供餐饮服务同时销售的外卖食品按餐饮服务 6%；单独销售的预包装食品按 13%。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["茶位费", "茶位", "服务费", "餐位费", "餐位", "加工费", "开瓶费", "包间费", "套餐", "自助餐", "米饭", "炒饭", "盖饭", "拉面", "炒面", "汤面", "水煮", "小炒", "炒菜", "凉皮", "砂锅", "火锅", "烧烤", "烤串"],
+        "exclude_any": ["瓶", "罐", "预包装"],
+        "brands": []
+      },
+      "confidence": "medium",
+      "ambiguous_with": ["food.beverage.packaged", "dining.packaging"],
+      "ambiguity_note": "餐饮小票的菜品行多用简称，本表在商家类型为餐饮且该行未命中任何货物类目时，按餐饮服务推定并在输出中标注推定依据。",
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "confirmed"
+    },
+    {
+      "id": "dining.packaging",
+      "label": "打包费与一次性餐具",
+      "parent": "dining",
+      "vat": {
+        "general_rate": "0.06",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "随餐饮服务收取的打包费可按价外费用并入 6%；单独销售包装物则为 13%。实务判断依赖经营方式。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["打包费", "餐盒", "打包盒", "外卖盒", "包装盒", "一次性餐具", "餐具费", "筷子", "饭盒", "打包袋", "外卖袋"],
+        "exclude_any": [],
+        "brands": []
+      },
+      "confidence": "low",
+      "ambiguous_with": ["dining.service", "household.plastic_bag"],
+      "ambiguity_note": "打包费可能作为价外费用并入餐饮服务 6%，也可能按包装物 13%，小票无法区分，未核实前不给单一税率。",
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "draft"
+    },
+    {
+      "id": "pharma.otc",
+      "label": "药品与非处方药",
+      "parent": "pharma",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "多数药品 13%；部分药品（如抗癌药、罕见病药、生物制品）适用 3% 简易计税或零税率，需按具体品种判断。"
+      },
+      "excise": { "applies": false },
+      "match": {
+        "include_any": ["感冒药", "胶囊", "片剂", "颗粒", "口服液", "布洛芬", "阿莫西林", "退热", "止咳", "藿香正气", "维生素", "创可贴", "体温计"],
+        "exclude_any": ["保健品", "维生素饮料"],
+        "brands": ["同仁堂", "999", "白云山"]
+      },
+      "confidence": "low",
+      "ambiguous_with": [],
+      "ambiguity_note": "部分药品适用 3% 简易计税或特殊政策，仅凭名称无法判定，未核实前不给单一税率。",
+      "cites": ["vat_law_art10"],
+      "checked_on": "2026-12-02",
+      "status": "draft"
+    }
+  ]
+}

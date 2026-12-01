@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-003",
+    "captured_on": "2026-11-25",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "便利蜂(建设中路店)",
+      "type_guess": "convenience",
+      "taxpayer_status_evidence": "printed_rate"
+    },
+    "printed": {
+      "payable_incl": "23.00",
+      "printed_tax_total": "1.77",
+      "has_rate_column": true
+    },
+    "footer_rows": [],
+    "extraction": { "overall": "high", "notes": [] }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "中杯拿铁", "qty": "1", "unit": "杯", "amount_incl": "15.00", "printed_rate": "0.06", "printed_tax": "0.85" },
+    { "line_no": 2, "name_raw": "关东煮4件", "qty": "4", "unit": "件", "amount_incl": "8.00", "printed_rate": "0.13", "printed_tax": "0.92" }
+  ]
+}

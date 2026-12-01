@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "小票提取结果（模型 -> 脚本）",
+  "description": "宿主模型只负责读图并抄写票面信息，不做任何算术与税率判断。所有金额为字符串，两位小数，禁止 float。",
+  "type": "object",
+  "required": ["schema_version", "receipt", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["1.0"] },
+    "currency": { "type": "string", "default": "CNY" },
+    "receipt": {
+      "type": "object",
+      "required": ["id", "captured_on", "merchant", "printed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "会话内唯一标识，不要用手机号、卡号" },
+        "captured_on": { "type": "string", "format": "date", "description": "票据日期，同时作为默认 as_of" },
+        "merchant": {
+          "type": "object",
+          "required": ["name_raw", "type_guess"],
+          "additionalProperties": false,
+          "properties": {
+            "name_raw": { "type": "string" },
+            "type_guess": {
+              "type": "string",
+              "enum": ["supermarket", "convenience", "restaurant", "pharmacy", "fuel", "tobacco_liquor", "other"]
+            },
+            "taxpayer_status_evidence": {
+              "type": "string",
+              "enum": ["none", "printed_rate", "printed_invoice_type", "merchant_chain"],
+              "description": "判断商家纳税人身份的证据来源；none 表示无从判断，此时必须给区间"
+            }
+          }
+        },
+        "printed": {
+          "type": "object",
+          "required": ["payable_incl"],
+          "additionalProperties": false,
+          "properties": {
+            "payable_incl": { "$ref": "#/definitions/money" },
+            "printed_tax_total": { "oneOf": [{ "$ref": "#/definitions/money" }, { "type": "null" }] },
+            "has_rate_column": { "type": "boolean" }
+          }
+        },
+        "footer_rows": {
+          "type": "array",
+          "description": "抹零、押金、找零等非商品行，不参与税额计算，只参与对账",
+          "items": {
+            "type": "object",
+            "required": ["kind", "amount_incl"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["rounding", "deposit", "change", "other"] },
+              "label_raw": { "type": "string" },
+              "amount_incl": { "$ref": "#/definitions/money" }
+            }
+          }
+        },
+        "extraction": {
+          "type": "object",
+          "properties": {
+            "overall": { "type": "string", "enum": ["high", "medium", "low"] },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name_raw", "amount_incl"],
+        "additionalProperties": false,
+        "properties": {
+          "line_no": { "type": "integer", "minimum": 1 },
+          "name_raw": { "type": "string", "description": "照抄票面商品名，不要补全、不要翻译" },
+          "qty": { "type": "string" },
+          "unit": { "type": "string" },
+          "unit_price_incl": { "$ref": "#/definitions/money" },
+          "amount_incl": { "$ref": "#/definitions/money", "description": "该行票面金额（已含行内优惠）" },
+          "discount_incl": { "$ref": "#/definitions/money", "description": "仅作展示，不参与计算" },
+          "printed_rate": {
+            "oneOf": [{ "type": "string", "pattern": "^0\\.[0-9]+$" }, { "type": "null" }],
+            "description": "票面印出的税率，小数串（0.13 而不是 13）"
+          },
+          "printed_tax": { "oneOf": [{ "$ref": "#/definitions/money" }, { "type": "null" }] },
+          "category_hint": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+        }
+      }
+    },
+    "whole_order_discounts": {
+      "type": "array",
+      "description": "整单优惠（负数），按各行金额比例分摊后再计税",
+      "items": {
+        "type": "object",
+        "required": ["amount_incl"],
+        "properties": {
+          "label_raw": { "type": "string" },
+          "amount_incl": { "$ref": "#/definitions/money" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "money": {
+      "type": "string",
+      "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+      "description": "十进制定点金额字符串，两位小数，例如 \"113.00\""
+    }
+  }
+}

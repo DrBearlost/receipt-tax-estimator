@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-001",
+    "captured_on": "2026-11-18",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "华联生活超市(建设中路店)",
+      "type_guess": "supermarket",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": {
+      "payable_incl": "76.94",
+      "printed_tax_total": null,
+      "has_rate_column": false
+    },
+    "footer_rows": [
+      { "kind": "rounding", "label_raw": "抹零", "amount_incl": "-0.05" }
+    ],
+    "extraction": { "overall": "high", "notes": [] }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "蒙牛纯奶250", "qty": "1", "unit": "盒", "unit_price_incl": "3.50", "amount_incl": "3.50" },
+    { "line_no": 2, "name_raw": "土豆 1.230kg", "qty": "1.230", "unit": "kg", "unit_price_incl": "3.00", "amount_incl": "3.69" },
+    { "line_no": 3, "name_raw": "鲜鸡蛋", "qty": "1", "unit": "袋", "unit_price_incl": "12.80", "amount_incl": "12.80" },
+    { "line_no": 4, "name_raw": "中华软包", "qty": "1", "unit": "条", "amount_incl": "65.00" },
+    { "line_no": 5, "name_raw": "矿泉水550ml", "qty": "1", "unit": "瓶", "amount_incl": "2.00" }
+  ],
+  "whole_order_discounts": [
+    { "label_raw": "整单优惠", "amount_incl": "-10.00" }
+  ]
+}

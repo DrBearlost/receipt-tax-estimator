@@ -1,0 +1,22 @@
+{
+  "receipt_id": "fx-003",
+  "note": "手算预期结果。票面已印税率与税额，直接采信，不反算、不给区间。关东煮虽属待核对类目，但票面优先。",
+  "as_of": "2026-11-25",
+  "payable_incl": "23.00",
+  "scenarios": {
+    "general_taxpayer": "1.77",
+    "small_scale_reduced": "1.77",
+    "small_scale_3": "1.77"
+  },
+  "tax_range": { "low": "1.77", "high": "1.77", "single": true },
+  "unresolved": { "amount_incl": "0.00", "line_nos": [] },
+  "exempt_amount_incl": "0.00",
+  "lines": {
+    "1": { "kind": "printed", "taxable_base_incl": "15.00", "rate_general": "0.06", "tax_general": "0.85" },
+    "2": { "kind": "printed", "taxable_base_incl": "8.00", "rate_general": "0.13", "tax_general": "0.92" }
+  },
+  "hand_calc": [
+    "票面税额合计 0.85 + 0.92 = 1.77，与票面税额合计一致",
+    "三种身份下都取票面数字，因此区间退化为单点，应输出 single=true"
+  ]
+}

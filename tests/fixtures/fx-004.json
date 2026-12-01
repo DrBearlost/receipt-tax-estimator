@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-004",
+    "captured_on": "2026-11-04",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "冀盛泉 山西剔尖",
+      "type_guess": "restaurant",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": {
+      "payable_incl": "344.00",
+      "printed_tax_total": null,
+      "has_rate_column": false
+    },
+    "footer_rows": [],
+    "extraction": {
+      "overall": "high",
+      "notes": [
+        "真实小票（图片不入库，仅保留结构化结果；单号、操作人、门店地址已剔除）",
+        "末行为 0.00 元赠品（炸油糕 1 个）"
+      ]
+    }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "金钩海米烧有机时蔬", "qty": "1", "unit": "份", "amount_incl": "38.00" },
+    { "line_no": 2, "name_raw": "晋南辣子豉香酱梅肉", "qty": "1", "unit": "份", "amount_incl": "58.00" },
+    { "line_no": 3, "name_raw": "特等五常大米", "qty": "2", "unit": "碗", "unit_price_incl": "6.00", "amount_incl": "12.00" },
+    { "line_no": 4, "name_raw": "十年老醋油泼桂花鱼", "qty": "1", "unit": "份", "amount_incl": "168.00" },
+    { "line_no": 5, "name_raw": "八珍羊汤", "qty": "2", "unit": "位", "amount_incl": "56.00" },
+    { "line_no": 6, "name_raw": "大厅茶位", "qty": "2", "unit": "位", "amount_incl": "12.00" },
+    { "line_no": 7, "name_raw": "纯手工老陈皮红豆炸油糕", "qty": "1", "unit": "个", "amount_incl": "0.00" }
+  ]
+}

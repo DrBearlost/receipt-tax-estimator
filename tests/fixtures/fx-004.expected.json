@@ -1,0 +1,31 @@
+{
+  "receipt_id": "fx-004",
+  "note": "真实小票，手算预期结果。餐厅单：菜品与茶位按餐饮服务 6%；无折扣；末行 0.00 元赠品。关键点是「特等五常大米 2/碗」不能按 9% 农产品算，而是 6% 餐饮服务。",
+  "as_of": "2026-11-04",
+  "payable_incl": "344.00",
+  "scenarios": {
+    "general_taxpayer": "19.47",
+    "small_scale_reduced": "3.40",
+    "small_scale_3": "10.02"
+  },
+  "tax_range": { "low": "3.40", "high": "19.47", "single": false },
+  "unresolved": { "amount_incl": "0.00", "line_nos": [] },
+  "exempt_amount_incl": "0.00",
+  "lines": {
+    "1": { "kind": "determined", "taxable_base_incl": "38.00", "rate_general": "0.06", "tax_general": "2.15" },
+    "2": { "kind": "determined", "taxable_base_incl": "58.00", "rate_general": "0.06", "tax_general": "3.28" },
+    "3": { "kind": "determined", "taxable_base_incl": "12.00", "rate_general": "0.06", "tax_general": "0.68" },
+    "4": { "kind": "determined", "taxable_base_incl": "168.00", "rate_general": "0.06", "tax_general": "9.51" },
+    "5": { "kind": "determined", "taxable_base_incl": "56.00", "rate_general": "0.06", "tax_general": "3.17" },
+    "6": { "kind": "determined", "taxable_base_incl": "12.00", "rate_general": "0.06", "tax_general": "0.68" },
+    "7": { "kind": "determined", "taxable_base_incl": "0.00", "rate_general": "0.06", "tax_general": "0.00" }
+  },
+  "hand_calc": [
+    "行金额 38+58+12+168+56+12+0 = 344.00，与票面应付一致，无折扣无抹零",
+    "一般纳税人 6%：38/1.06=35.85 税 2.15；58/1.06=54.72 税 3.28；12/1.06=11.32 税 0.68；168/1.06=158.49 税 9.51；56/1.06=52.83 税 3.17；12/1.06 税 0.68；0 元税 0.00",
+    "合计 2.15+3.28+0.68+9.51+3.17+0.68 = 19.47，占 344.00 的 5.7%",
+    "小规模 1%：0.38+0.57+0.12+1.66+0.55+0.12 = 3.40",
+    "小规模 3%：1.11+1.69+0.35+4.89+1.63+0.35 = 10.02",
+    "若把那碗米饭误判成 9% 农产品，整单会变成 19.78 —— 首版就踩了这个坑，因此加了计量单位证据层"
+  ]
+}

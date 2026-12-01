@@ -1,0 +1,331 @@
+"""三情景计算、整单校验与提示汇总。
+
+三情景（身份是整单属性，不能逐行取极值）：
+- general_taxpayer：按法定税率；
+- small_scale_reduced：按小规模减按 1%（2027-12-31 前）；
+- small_scale_3：按小规模 3% 征收率。
+
+未判定税率的行不进入任何情景，金额单独汇总在 unresolved 里，与区间并列输出。
+"""
+
+from datetime import date
+from decimal import Decimal
+
+from .match import Matcher
+from .money import ZERO, allocate, fmt, fmt_ratio, quantize, split_tax, to_decimal
+from .rules import parse_date, resolve_rate
+
+PRINTED = "printed"
+DETERMINED = "determined"
+UNCERTAIN = "uncertain"
+UNKNOWN = "unknown"
+
+
+def _scenario_totals(lines, rules, as_of):
+    results = []
+    for scenario in rules.scenarios:
+        field = scenario["rate_field"]
+        total = ZERO
+        detail = {}
+        fallbacks = set()
+        counted = 0
+        for line in lines:
+            if line["kind"] in (UNCERTAIN, UNKNOWN):
+                continue
+            base = line["taxable_base_incl"]
+            rate = None
+            tax = ZERO
+            net = base
+            if line["kind"] == PRINTED:
+                rate = to_decimal(line["printed_rate"])
+                if line["printed_tax"] is None:
+                    net, tax = split_tax(base, rate)
+                else:
+                    tax = line["printed_tax"]
+                    net = base - tax
+            else:
+                category = line["category"]
+                if category.exempt:
+                    rate = None
+                else:
+                    rate, state, note = resolve_rate(category, field, as_of)
+                    if state == "unavailable":
+                        rate, _, _ = resolve_rate(category, "small_scale_rate", as_of)
+                        if note:
+                            fallbacks.add(note)
+                    if rate is None:
+                        continue
+                    net, tax = split_tax(base, rate)
+            detail[line["line_no"]] = {
+                "rate": None if rate is None else fmt(rate),
+                "net": fmt(net),
+                "tax": fmt(tax),
+            }
+            total = total + tax
+            counted += 1
+        results.append(
+            {
+                "id": scenario["id"],
+                "label": scenario["label"],
+                "tax_total": quantize(total),
+                "lines_counted": counted,
+                "notes": sorted(fallbacks),
+                "detail": detail,
+            }
+        )
+    return results
+
+
+def estimate(receipt, rules, as_of=None):
+    captured = receipt.get("receipt") or {}
+    lines_raw = receipt.get("lines") or []
+    if not lines_raw:
+        raise ValueError("小票没有任何商品行")
+
+    merchant = captured.get("merchant") or {}
+    merchant_type = merchant.get("type_guess")
+    as_of_date = parse_date(as_of) or parse_date(captured.get("captured_on")) or date.today()
+    matcher = Matcher(rules)
+
+    warnings = []
+    lines = []
+    for index, raw in enumerate(lines_raw, 1):
+        line_no = raw.get("line_no") or index
+        amount = quantize(raw.get("amount_incl"))
+        printed_rate = raw.get("printed_rate")
+        printed_tax = raw.get("printed_tax")
+        if printed_rate is not None:
+            info = {
+                "kind": PRINTED,
+                "category": None,
+                "candidates": [],
+                "confidence": "high",
+                "reason": u"票面已印税率，直接采信",
+                "inference": None,
+                "matched_token": None,
+            }
+        else:
+            info = matcher.match(raw.get("name_raw"), merchant_type, raw.get("unit"))
+
+        category = info["category"]
+        if info["kind"] == DETERMINED and category is not None:
+            _, state, note = resolve_rate(category, "general_rate", as_of_date)
+            if state == "expired":
+                info = dict(info)
+                info["kind"] = UNCERTAIN
+                info["confidence"] = "low"
+                info["reason"] = note
+
+        lines.append(
+            {
+                "line_no": line_no,
+                "name_raw": raw.get("name_raw"),
+                "normalized": info.get("normalized"),
+                "kind": info["kind"],
+                "category": category,
+                "category_id": category.id if category else None,
+                "label": category.label if category else None,
+                "candidates": info.get("candidates") or [],
+                "matched_token": info.get("matched_token"),
+                "confidence": info["confidence"],
+                "reason": info.get("reason"),
+                "inference": info.get("inference"),
+                "amount_incl": amount,
+                "printed_rate": printed_rate,
+                "printed_tax": None if printed_tax is None else quantize(printed_tax),
+                "exempt": bool(category.exempt) if category else False,
+                "allocated_discount_incl": ZERO,
+                "taxable_base_incl": amount,
+            }
+        )
+
+    discounts = receipt.get("whole_order_discounts") or []
+    total_discount = sum((quantize(item.get("amount_incl")) for item in discounts), ZERO)
+    if total_discount != 0:
+        parts = allocate(total_discount, [line["amount_incl"] for line in lines])
+        for line, part in zip(lines, parts):
+            line["allocated_discount_incl"] = part
+            line["taxable_base_incl"] = line["amount_incl"] + part
+            if line["taxable_base_incl"] < 0:
+                warnings.append(
+                    u"第 %s 行分摊折扣后金额为负，已按 0 计" % line["line_no"]
+                )
+                line["taxable_base_incl"] = ZERO
+
+    scenarios = _scenario_totals(lines, rules, as_of_date)
+
+    payable_raw = (captured.get("printed") or {}).get("payable_incl")
+    payable = None if payable_raw in (None, "") else quantize(payable_raw)
+    if payable is None:
+        payable = sum((line["taxable_base_incl"] for line in lines), ZERO)
+
+    for scenario in scenarios:
+        share = (scenario["tax_total"] / payable) if payable else ZERO
+        scenario["share"] = fmt_ratio(share)
+
+    rankable = [item for item in scenarios if item["lines_counted"] > 0]
+    if not rankable:
+        rankable = scenarios
+    low = min(rankable, key=lambda item: item["tax_total"])
+    high = max(rankable, key=lambda item: item["tax_total"])
+    single = low["tax_total"] == high["tax_total"]
+
+    unresolved_lines = [line for line in lines if line["kind"] in (UNCERTAIN, UNKNOWN)]
+    unresolved_amount = sum((line["taxable_base_incl"] for line in unresolved_lines), ZERO)
+
+    notices = []
+    exempt_lines = [
+        line for line in lines if line["exempt"] and line["kind"] in (DETERMINED, PRINTED)
+    ]
+    exempt_amount = sum((line["taxable_base_incl"] for line in exempt_lines), ZERO)
+    if exempt_lines:
+        notices.append(
+            {
+                "code": "EXEMPT_PRESENT",
+                "text": u"本单有 %s 元商品属流通环节免税（%s），这部分不含增值税。"
+                % (
+                    fmt(exempt_amount),
+                    u"、".join(sorted(set(line["label"].split(u"（")[0] for line in exempt_lines))),
+                ),
+                "line_nos": [line["line_no"] for line in exempt_lines],
+            }
+        )
+
+    seen_excise = set()
+    for line in lines:
+        category = line["category"]
+        if category is None or not category.excise.get("applies"):
+            continue
+        if category.id in seen_excise:
+            continue
+        seen_excise.add(category.id)
+        notices.append(
+            {
+                "code": "EXCISE_HINT",
+                "text": category.excise.get("hint") or u"该商品另含消费税，无法从零售价反推。",
+                "line_nos": [
+                    other["line_no"] for other in lines
+                    if other["category"] is not None and other["category"].id == category.id
+                ],
+            }
+        )
+
+    optional_excise = []
+    for line in lines:
+        category = line["category"]
+        if category is None or not category.excise.get("applies"):
+            continue
+        if not category.excise.get("retail_recoverable") or not category.excise.get("rate_verified"):
+            continue
+        detail = scenarios[0]["detail"].get(line["line_no"])
+        if not detail or detail["net"] is None:
+            continue
+        amount = quantize(to_decimal(detail["net"]) * to_decimal(category.excise["rate"]))
+        optional_excise.append(
+            {
+                "line_no": line["line_no"],
+                "label": category.label,
+                "rate": category.excise["rate"],
+                "amount": fmt(amount),
+                "basis": u"零售环节从价计征，计税依据为不含增值税销售额",
+            }
+        )
+
+    footer_total = sum(
+        (quantize(item.get("amount_incl")) for item in (captured.get("footer_rows") or [])), ZERO
+    )
+    line_total = sum((line["amount_incl"] for line in lines), ZERO)
+    computed_total = line_total + total_discount + footer_total
+    tolerance = max(Decimal("0.01"), Decimal("0.01") * len(lines))
+    difference = computed_total - payable
+    reconciled = abs(difference) <= tolerance
+    if not reconciled:
+        warnings.append(
+            u"行金额合计 %s 元与实付 %s 元相差 %s 元，超出容差 %s，结果把握度降低。"
+            % (fmt(computed_total), fmt(payable), fmt(difference), fmt(tolerance))
+        )
+    if (captured.get("extraction") or {}).get("overall") == "low":
+        warnings.append(u"小票识别把握度低：%s" % u"；".join((captured.get("extraction") or {}).get("notes") or [u"未说明原因"]))
+    due = parse_date(rules.next_review_due)
+    if due and as_of_date > due:
+        warnings.append(u"规则表复核期（%s）已过，请复核税率依据后再使用。" % rules.next_review_due)
+
+    return {
+        "receipt_id": captured.get("id"),
+        "as_of": as_of_date.isoformat(),
+        "rules_version": rules.version,
+        "currency": receipt.get("currency") or "CNY",
+        "merchant": merchant,
+        "payable_incl": fmt(payable),
+        "tax_range": {
+            "low": fmt(low["tax_total"]),
+            "high": fmt(high["tax_total"]),
+            "low_scenario": low["id"],
+            "high_scenario": high["id"],
+            "single": single,
+            "share_low": low["share"],
+            "share_high": high["share"],
+        },
+        "scenarios": [
+            {
+                "id": item["id"],
+                "label": item["label"],
+                "tax_total": fmt(item["tax_total"]),
+                "share": item["share"],
+                "lines_counted": item["lines_counted"],
+                "notes": item["notes"],
+            }
+            for item in scenarios
+        ],
+        "assumption": rules.assumption_note,
+        "unresolved": {
+            "amount_incl": fmt(unresolved_amount),
+            "line_nos": [line["line_no"] for line in unresolved_lines],
+            "included_in_range": False,
+        },
+        "lines": [_render_line(line, scenarios) for line in lines],
+        "exempt": {"amount_incl": fmt(exempt_amount), "line_nos": [line["line_no"] for line in exempt_lines]},
+        "optional_excise": optional_excise,
+        "notices": notices,
+        "warnings": warnings,
+        "reconciliation": {
+            "line_total_incl": fmt(line_total),
+            "discount_incl": fmt(total_discount),
+            "footer_incl": fmt(footer_total),
+            "computed_total_incl": fmt(computed_total),
+            "payable_incl": fmt(payable),
+            "difference_incl": fmt(difference),
+            "tolerance_incl": fmt(tolerance),
+            "reconciled": reconciled,
+        },
+    }
+
+
+def _render_line(line, scenarios):
+    detail = {}
+    for scenario in scenarios:
+        entry = scenario["detail"].get(line["line_no"])
+        if entry is None:
+            detail[scenario["id"]] = {"rate": None, "net": None, "tax": None}
+        else:
+            detail[scenario["id"]] = entry
+    return {
+        "line_no": line["line_no"],
+        "name_raw": line["name_raw"],
+        "normalized": line["normalized"],
+        "kind": line["kind"],
+        "category": line["category_id"],
+        "label": line["label"],
+        "candidates": [item.id for item in line["candidates"]],
+        "matched_token": line["matched_token"],
+        "confidence": line["confidence"],
+        "reason": line["reason"],
+        "inference": line["inference"],
+        "exempt": line["exempt"],
+        "amount_incl": fmt(line["amount_incl"]),
+        "allocated_discount_incl": fmt(line["allocated_discount_incl"]),
+        "taxable_base_incl": fmt(line["taxable_base_incl"]),
+        "printed_rate": line["printed_rate"],
+        "printed_tax": None if line["printed_tax"] is None else fmt(line["printed_tax"]),
+        "scenarios": detail,
+    }

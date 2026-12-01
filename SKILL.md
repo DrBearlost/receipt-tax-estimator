@@ -1,0 +1,133 @@
+---
+name: receipt-tax-estimator
+description: 从一张中国大陆的消费小票（超市、便利店、餐饮）照片估算这单里包含多少增值税，逐项给出商品、含税价、估算税率、估算税额与把握程度，并给出一般纳税人／小规模纳税人两种身份下的整单税额区间与占实付比例，同时提示哪些商品另含消费税。Estimate how much VAT a Chinese mainland retail receipt contains - per-line rate and tax, matching confidence, an order-level tax range, and excise hints. 当用户发来小票／收据／购物小票／餐饮小票的照片或截图，问「这单交了多少税」「里面含多少增值税」「税占了多少钱」时使用。不用于报销、记账、报税、发票查验或税务筹划。
+---
+
+# 小票税额估算（纳税光荣）
+
+从一张零售小票估算其中包含的增值税。核心事实：**中国大陆的零售价是含税价**，税额要从含税价里反算，不能在金额上再加一道税。
+
+## 什么时候用
+
+用户发来以下东西，并想知道里面含多少税：
+
+- 超市、便利店、餐饮的纸质小票照片或截图；
+- 电子小票、电子发票截图中**逐项列出商品**的那种。
+
+## 什么时候不用
+
+- 报销、记账、对账、报税、发票查验 —— 那些要准确数字，这个只给估算；
+- 批发、专票、企业间交易；
+- 非中国大陆的消费凭证；
+- 用户只是问"增值税是什么"这类概念问题（直接解释即可，不用跑脚本）。
+
+## 工作流程
+
+### 第 1 步：确认票面性质
+
+先看三个东西，任何一项不符就说明不适用并停止：
+
+1. 是不是中国大陆的消费凭证（有人民币金额、中文商品名）；
+2. 是不是零售（不是批发、不是专票）；
+3. 金额是否**含税**。极少见的情况是票面标了"不含税"，此时不要用本流程。
+
+### 第 2 步：读图并写成结构化 JSON
+
+只做抄写，**不做任何算术，不判断税率**。字段定义见 `assets/schema/receipt-input.schema.json`。
+
+```json
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "r-001",
+    "captured_on": "2026-11-18",
+    "merchant": {"name_raw": "华联生活超市", "type_guess": "supermarket", "taxpayer_status_evidence": "none"},
+    "printed": {"payable_incl": "76.94", "printed_tax_total": null, "has_rate_column": false},
+    "footer_rows": [{"kind": "rounding", "label_raw": "抹零", "amount_incl": "-0.05"}],
+    "extraction": {"overall": "high", "notes": []}
+  },
+  "lines": [
+    {"line_no": 1, "name_raw": "蒙牛纯奶250", "qty": "1", "amount_incl": "3.50"}
+  ],
+  "whole_order_discounts": [{"label_raw": "整单优惠", "amount_incl": "-10.00"}]
+}
+```
+
+硬性要求：
+
+- 金额一律**字符串两位小数**（`"3.50"`，不是 `3.5`）；
+- `name_raw` **照抄**票面，不补全、不翻译、不纠错 —— 匹配逻辑靠原样文字；
+- 行金额以票面 `amount_incl` 为准，不要用 `qty × 单价` 反算（称重、折扣会对不上）；
+- 票面印了税率／税额才填 `printed_rate` / `printed_tax`，不要凭常识补；
+- 整单优惠（作用在合计上的）放 `whole_order_discounts`；行内优惠不用管；
+- 抹零、押金、找零放 `footer_rows`，它们只参与对账；
+- 读不清的行写进 `extraction.notes` 并把 `overall` 降为 `low`，不要猜金额；
+- 不要抄手机号、会员卡号、订单号、流水号。
+
+JSON 写在会话临时目录（如 `/tmp/receipt.json`）。**小票图片不落盘、不进仓库、不写日志。**
+
+### 第 3 步：跑脚本
+
+```bash
+python3 scripts/estimate.py --receipt /tmp/receipt.json
+python3 scripts/estimate.py --receipt /tmp/receipt.json --format json
+python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
+```
+
+`--as-of` 默认取票面日期。跨年、政策换挡时显式指定。
+
+### 第 4 步：按模板呈现
+
+直接使用脚本输出，**不要改写数字、不要自己重算、不要合并或四舍五入**。输出必须包含：
+
+1. 逐项表格：商品 / 含税金额 / 估算税率 / 估算税额 / 把握；
+2. 整单税额区间 + 占实付金额的比例，并列出三个情景（一般纳税人、小规模 1%、小规模 3%）；
+3. 未判定金额与行号（"未计入区间：第 N 行共 X 元"）；
+4. 每个「不确定」行的一句原因；
+5. 提示：免税金额、消费税说明；
+6. 结束句：这是估算，想要准确数字可向商家索要发票。
+
+措辞按 `references/output-format.md`。语气中性、科普，不带评价。
+
+### 第 5 步：回应追问
+
+- "为什么这行不确定" → 引用该行的 `reason`，并说明两种可能税率各是多少（`references/matching.md` 第 3 节）。
+- "区间为什么这么宽" → 解释商家纳税人身份未知：一般纳税人按法定税率，小规模按征收率，票面看不出是哪一种。
+- "蔬菜／鸡蛋为什么是 0" → 流通环节免征增值税，属免税而不是零税率。
+- "消费税呢" → 只有提示，没有数字；理由见 `references/excise.md`。
+
+## 红线
+
+1. **不在含税金额上加税**。方向永远是从含税价反算。
+2. **不猜税率**。匹配不上就标「不确定」并说明原因。猜错的数字比空着更误导人。
+3. **不自己算数**。多行小数运算交给脚本，模型只负责读图和匹配线索。
+4. **不给消费税的具体金额**，除非规则表里该条目的 `rate_verified` 已为 `true`。
+5. **不改规则表数字**。税率、征收率、免税范围以 `references/tax-rules.json` 为准，改动要走 `references/policy-sources.md` 的复核流程。
+6. **不保存小票图片**，不在回复里复述个人身份信息。
+
+## 文件索引
+
+| 路径 | 作用 |
+|---|---|
+| `scripts/estimate.py` | 命令行入口：JSON 进，Markdown 或 JSON 出 |
+| `scripts/taxlib/money.py` | Decimal 金额运算、舍入、折扣分摊 |
+| `scripts/taxlib/rules.py` | 规则表加载、按 `as_of` 解析有效税率 |
+| `scripts/taxlib/match.py` | 商品名归一化与分层匹配 |
+| `scripts/taxlib/compute.py` | 三情景计算、对账、提示汇总 |
+| `scripts/taxlib/render.py` | 中文输出渲染 |
+| `scripts/validate_rules.py` | 规则表校验（依据、日期、状态） |
+| `references/tax-rules.json` | 唯一数据源：税率、征收率、免税、消费税、匹配词、依据 |
+| `references/calculation.md` | 反算公式、舍入、折扣分摊、三情景 |
+| `references/matching.md` | 归一化、匹配优先级、三种不确定、扩词流程 |
+| `references/excise.md` | 消费税为什么只提示不给数 |
+| `references/policy-sources.md` | 每条依据的出处与复核节奏 |
+| `references/output-format.md` | 表格格式与措辞禁忌 |
+| `assets/schema/` | 输入／输出 JSON Schema |
+| `assets/examples/` | 超市、餐饮两张示例小票与输出样例 |
+| `tests/fixtures/` | 手算预期结果，回归用 |
+
+## 维护
+
+- 规则表 `status: draft` 的条目只产出「不确定」，核对后改 `confirmed` 才生效。
+- 三条政策在 2027-12-31 到期（1% 减征、蔬菜免税、肉蛋免税）。到点前复核，否则 `as_of` 越过有效期后相关行会自动降级。
+- 改动后跑：`python3 scripts/validate_rules.py && python3 -m unittest discover -s tests -t .`

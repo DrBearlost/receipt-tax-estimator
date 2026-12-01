@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-005",
+    "captured_on": "2026-09-13",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "盛港湾海鲜",
+      "type_guess": "restaurant",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": {
+      "payable_incl": "227.00",
+      "printed_tax_total": null,
+      "has_rate_column": false
+    },
+    "footer_rows": [
+      { "kind": "rounding", "label_raw": "抹零(票面未单列)", "amount_incl": "-0.60" }
+    ],
+    "extraction": {
+      "overall": "high",
+      "notes": [
+        "真实小票（图片不入库；单号、收银员、开台人已剔除）",
+        "行金额合计 227.60，票面实收 227.00，差额 0.60 按抹零处理，票面未单列该行"
+      ]
+    }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "茶位", "qty": "2", "unit": "位", "unit_price_incl": "8.00", "amount_incl": "16.00" },
+    { "line_no": 2, "name_raw": "可口可乐", "qty": "1", "unit": "支", "unit_price_incl": "12.00", "amount_incl": "12.00" },
+    { "line_no": 3, "name_raw": "清蒸海鲜", "qty": "1.7", "unit": "斤", "unit_price_incl": "18.00", "amount_incl": "30.60" },
+    { "line_no": 4, "name_raw": "蒜香骨", "qty": "1", "unit": "例", "amount_incl": "68.00" },
+    { "line_no": 5, "name_raw": "椒付炒通菜", "qty": "1", "unit": "例", "amount_incl": "42.00" },
+    { "line_no": 6, "name_raw": "盛港湾炒饭", "qty": "1", "unit": "例", "amount_incl": "52.00" },
+    { "line_no": 7, "name_raw": "纸巾大盒装", "qty": "1", "unit": "盒", "amount_incl": "6.00" },
+    { "line_no": 8, "name_raw": "饭盒", "qty": "1", "unit": "小", "amount_incl": "1.00" }
+  ]
+}

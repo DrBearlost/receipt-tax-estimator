@@ -1,0 +1,26 @@
+{
+  "receipt_id": "fx-002",
+  "note": "手算预期结果。餐饮单：菜品与茶位费 6%，瓶装可乐 13%，打包盒税率待定。",
+  "as_of": "2026-11-20",
+  "payable_incl": "56.00",
+  "scenarios": {
+    "general_taxpayer": "3.41",
+    "small_scale_reduced": "0.54",
+    "small_scale_3": "1.57"
+  },
+  "tax_range": { "low": "0.54", "high": "3.41", "single": false },
+  "unresolved": { "amount_incl": "2.00", "line_nos": [5] },
+  "exempt_amount_incl": "0.00",
+  "lines": {
+    "1": { "kind": "determined", "taxable_base_incl": "38.00", "rate_general": "0.06", "tax_general": "2.15" },
+    "2": { "kind": "determined", "taxable_base_incl": "4.00", "rate_general": "0.06", "tax_general": "0.23" },
+    "3": { "kind": "determined", "taxable_base_incl": "6.00", "rate_general": "0.06", "tax_general": "0.34" },
+    "4": { "kind": "determined", "taxable_base_incl": "6.00", "rate_general": "0.13", "tax_general": "0.69" },
+    "5": { "kind": "uncertain", "taxable_base_incl": "2.00", "rate_general": null, "tax_general": null }
+  },
+  "hand_calc": [
+    "38.00/1.06=35.85 税 2.15；4.00/1.06=3.77 税 0.23；6.00/1.06=5.66 税 0.34；6.00/1.13=5.31 税 0.69 -> 合计 3.41",
+    "小规模 1%：0.38+0.04+0.06+0.06 = 0.54",
+    "小规模 3%：1.11+0.12+0.17+0.17 = 1.57"
+  ]
+}

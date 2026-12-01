@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "receipt": {
+    "id": "fx-002",
+    "captured_on": "2026-11-20",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "老王家常菜",
+      "type_guess": "restaurant",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": {
+      "payable_incl": "56.00",
+      "printed_tax_total": null,
+      "has_rate_column": false
+    },
+    "footer_rows": [],
+    "extraction": { "overall": "high", "notes": [] }
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "小炒肉", "qty": "1", "unit": "份", "amount_incl": "38.00" },
+    { "line_no": 2, "name_raw": "米饭", "qty": "2", "unit": "份", "amount_incl": "4.00" },
+    { "line_no": 3, "name_raw": "茶位费", "qty": "3", "unit": "位", "amount_incl": "6.00" },
+    { "line_no": 4, "name_raw": "可乐(瓶)", "qty": "1", "unit": "瓶", "amount_incl": "6.00" },
+    { "line_no": 5, "name_raw": "打包盒", "qty": "2", "unit": "个", "amount_incl": "2.00" }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "receipt_id": "fx-001",
+  "as_of": "2026-11-18",
+  "rules_version": "2026.12.2",
+  "currency": "CNY",
+  "merchant": {
+    "name_raw": "华联生活超市(建设中路店)",
+    "type_guess": "supermarket",
+    "taxpayer_status_evidence": "none"
+  },
+  "payable_incl": "76.94",
+  "tax_range": {
+    "low": "0.59",
+    "high": "6.82",
+    "low_scenario": "small_scale_reduced",
+    "high_scenario": "general_taxpayer",
+    "single": false,
+    "share_low": "0.007668",
+    "share_high": "0.088640"
+  },
+  "scenarios": [
+    {
+      "id": "general_taxpayer",
+      "label": "按一般纳税人法定税率",
+      "tax_total": "6.82",
+      "share": "0.088640",
+      "lines_counted": 4,
+      "notes": []
+    },
+    {
+      "id": "small_scale_reduced",
+      "label": "按小规模纳税人减按 1%",
+      "tax_total": "0.59",
+      "share": "0.007668",
+      "lines_counted": 4,
+      "notes": []
+    },
+    {
+      "id": "small_scale_3",
+      "label": "按小规模纳税人 3% 征收率",
+      "tax_total": "1.73",
+      "share": "0.022485",
+      "lines_counted": 4,
+      "notes": []
+    }
+  ],
+  "assumption": "本表按「该商家当月销售额已超过小规模纳税人起征点」计算，未覆盖免税情形；起征点本身也是阶段性政策（至 2027-12-31）。",
+  "unresolved": {
+    "amount_incl": "3.10",
+    "line_nos": [
+      1
+    ],
+    "included_in_range": false
+  },
+  "lines": [
+    {
+      "line_no": 1,
+      "name_raw": "蒙牛纯奶250",
+      "normalized": "蒙牛纯奶",
+      "kind": "uncertain",
+      "category": "food.dairy.liquid_milk",
+      "label": "液体乳（纯奶 / 灭菌乳 / 巴氏奶）",
+      "candidates": [
+        "food.dairy.liquid_milk",
+        "food.dairy.yogurt"
+      ],
+      "matched_token": "纯奶",
+      "confidence": "low",
+      "reason": "液体乳可按农产品 9%，调制乳/含乳饮料为 13%；小票只印简称时无法判定，未核实前不给单一税率。",
+      "inference": null,
+      "exempt": false,
+      "amount_incl": "3.50",
+      "allocated_discount_incl": "-0.40",
+      "taxable_base_incl": "3.10",
+      "printed_rate": null,
+      "printed_tax": null,
+      "scenarios": {
+        "general_taxpayer": {
+          "rate": null,
+          "net": null,
+          "tax": null
+        },
+        "small_scale_reduced": {
+          "rate": null,
+          "net": null,
+          "tax": null
+        },
+        "small_scale_3": {
+          "rate": null,
+          "net": null,
+          "tax": null
+        }
+      }
+    },
+    {
+      "line_no": 2,
+      "name_raw": "土豆 1.230kg",
+      "normalized": "土豆",
+      "kind": "determined",
+      "category": "food.fresh.vegetable",
+      "label": "鲜蔬菜（流通环节免税）",
+      "candidates": [
+        "food.fresh.vegetable"
+      ],
+      "matched_token": "土豆",
+      "confidence": "medium",
+      "reason": null,
+      "inference": null,
+      "exempt": true,
+      "amount_incl": "3.69",
+      "allocated_discount_incl": "-0.42",
+      "taxable_base_incl": "3.27",
+      "printed_rate": null,
+      "printed_tax": null,
+      "scenarios": {
+        "general_taxpayer": {
+          "rate": null,
+          "net": "3.27",
+          "tax": "0.00"
+        },
+        "small_scale_reduced": {
+          "rate": null,
+          "net": "3.27",
+          "tax": "0.00"
+        },
+        "small_scale_3": {
+          "rate": null,
+          "net": "3.27",
+          "tax": "0.00"
+        }
+      }
+    },
+    {
+      "line_no": 3,
+      "name_raw": "鲜鸡蛋",
+      "normalized": "鲜鸡蛋",
+      "kind": "determined",
+      "category": "food.fresh.meat_egg",
+      "label": "鲜活肉蛋产品（流通环节免税）",
+      "candidates": [
+        "food.fresh.meat_egg"
+      ],
+      "matched_token": "鸡蛋",
+      "confidence": "medium",
+      "reason": null,
+      "inference": null,
+      "exempt": true,
+      "amount_incl": "12.80",
+      "allocated_discount_incl": "-1.47",
+      "taxable_base_incl": "11.33",
+      "printed_rate": null,
+      "printed_tax": null,
+      "scenarios": {
+        "general_taxpayer": {
+          "rate": null,
+          "net": "11.33",
+          "tax": "0.00"
+        },
+        "small_scale_reduced": {
+          "rate": null,
+          "net": "11.33",
+          "tax": "0.00"
+        },
+        "small_scale_3": {
+          "rate": null,
+          "net": "11.33",
+          "tax": "0.00"
+        }
+      }
+    },
+    {
+      "line_no": 4,
+      "name_raw": "中华软包",
+      "normalized": "中华软包",
+      "kind": "determined",
+      "category": "food.tobacco",
+      "label": "卷烟及烟草制品",
+      "candidates": [
+        "food.tobacco"
+      ],
+      "matched_token": "软包",
+      "confidence": "medium",
+      "reason": null,
+      "inference": null,
+      "exempt": false,
+      "amount_incl": "65.00",
+      "allocated_discount_incl": "-7.48",
+      "taxable_base_incl": "57.52",
+      "printed_rate": null,
+      "printed_tax": null,
+      "scenarios": {
+        "general_taxpayer": {
+          "rate": "0.13",
+          "net": "50.90",
+          "tax": "6.62"
+        },
+        "small_scale_reduced": {
+          "rate": "0.01",
+          "net": "56.95",
+          "tax": "0.57"
+        },
+        "small_scale_3": {
+          "rate": "0.03",
+          "net": "55.84",
+          "tax": "1.68"
+        }
+      }
+    },
+    {
+      "line_no": 5,
+      "name_raw": "矿泉水550ml",
+      "normalized": "矿泉水",
+      "kind": "determined",
+      "category": "food.beverage.packaged",
+      "label": "包装饮料（含瓶装水）",
+      "candidates": [
+        "food.beverage.packaged"
+      ],
+      "matched_token": "矿泉水",
+      "confidence": "high",
+      "reason": null,
+      "inference": null,
+      "exempt": false,
+      "amount_incl": "2.00",
+      "allocated_discount_incl": "-0.23",
+      "taxable_base_incl": "1.77",
+      "printed_rate": null,
+      "printed_tax": null,
+      "scenarios": {
+        "general_taxpayer": {
+          "rate": "0.13",
+          "net": "1.57",
+          "tax": "0.20"
+        },
+        "small_scale_reduced": {
+          "rate": "0.01",
+          "net": "1.75",
+          "tax": "0.02"
+        },
+        "small_scale_3": {
+          "rate": "0.03",
+          "net": "1.72",
+          "tax": "0.05"
+        }
+      }
+    }
+  ],
+  "exempt": {
+    "amount_incl": "14.60",
+    "line_nos": [
+      2,
+      3
+    ]
+  },
+  "optional_excise": [],
+  "notices": [
+    {
+      "code": "EXEMPT_PRESENT",
+      "text": "本单有 14.60 元商品属流通环节免税（鲜活肉蛋产品、鲜蔬菜），这部分不含增值税。",
+      "line_nos": [
+        2,
+        3
+      ]
+    },
+    {
+      "code": "EXCISE_HINT",
+      "text": "卷烟消费税在生产和批发环节征收，零售环节不再加征；零售价里已含这部分税，但无法从零售价准确反推。",
+      "line_nos": [
+        4
+      ]
+    }
+  ],
+  "warnings": [],
+  "reconciliation": {
+    "line_total_incl": "86.99",
+    "discount_incl": "-10.00",
+    "footer_incl": "-0.05",
+    "computed_total_incl": "76.94",
+    "payable_incl": "76.94",
+    "difference_incl": "0.00",
+    "tolerance_incl": "0.05",
+    "reconciled": true
+  }
+}
