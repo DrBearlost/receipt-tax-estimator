@@ -1,0 +1,29 @@
+{
+  "receipt_id": "fx-007",
+  "note": "真实美团外卖订单截图，手算预期结果。3 道菜按餐饮服务 6%，打包费 6%，配送费 6% 但归属平台侧。",
+  "as_of": "2026-12-02",
+  "payable_incl": "80.00",
+  "scenarios": {
+    "general_taxpayer": "4.53",
+    "small_scale_reduced": "0.80",
+    "small_scale_3": "2.32"
+  },
+  "tax_range": { "low": "0.80", "high": "4.53", "single": false },
+  "unresolved": { "amount_incl": "0.00", "line_nos": [] },
+  "exempt_amount_incl": "0.00",
+  "sides": { "merchant": "4.19", "platform": "0.34" },
+  "lines": {
+    "1": { "kind": "determined", "taxable_base_incl": "29.00", "rate_general": "0.06", "tax_general": "1.64" },
+    "2": { "kind": "determined", "taxable_base_incl": "18.00", "rate_general": "0.06", "tax_general": "1.02" },
+    "3": { "kind": "determined", "taxable_base_incl": "24.00", "rate_general": "0.06", "tax_general": "1.36" },
+    "4": { "kind": "determined", "taxable_base_incl": "3.00", "rate_general": "0.06", "tax_general": "0.17" },
+    "5": { "kind": "determined", "taxable_base_incl": "6.00", "rate_general": "0.06", "tax_general": "0.34" }
+  },
+  "hand_calc": [
+    "商品 29+18+24 = 71.00；打包费 3.00；配送费 6.00；合计 80.00，与票面一致，无折扣",
+    "29/1.06=27.36 税 1.64；18/1.06=16.98 税 1.02；24/1.06=22.64 税 1.36；3/1.06=2.83 税 0.17；6/1.06=5.66 税 0.34",
+    "合计 4.53，占 80.00 的 5.7%",
+    "小规模 1%：0.29+0.18+0.24+0.03+0.06 = 0.80；3%：0.84+0.52+0.70+0.09+0.17 = 2.32",
+    "商家侧 = 菜品 4.02 + 打包费 0.17 = 4.19；平台侧 = 配送费 0.34"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "receipt_id": "fx-008",
+  "note": "真实小象买菜订单截图，手算预期结果。一单 149.84 元的生鲜全部落在免税范围，只有 0.50 元包装费计税；第 8 件商品被折叠，按残差单列。",
+  "as_of": "2026-12-02",
+  "payable_incl": "149.84",
+  "scenarios": {
+    "general_taxpayer": "0.06",
+    "small_scale_reduced": "0.00",
+    "small_scale_3": "0.01"
+  },
+  "tax_range": { "low": "0.00", "high": "0.06", "single": false },
+  "unresolved": { "amount_incl": "9.90", "line_nos": [9] },
+  "exempt_amount_incl": "182.94",
+  "sides": { "merchant": "0.06", "platform": "0.00" },
+  "lines": {
+    "1": { "kind": "determined", "taxable_base_incl": "93.60", "rate_general": null, "tax_general": "0.00" },
+    "2": { "kind": "determined", "taxable_base_incl": "5.68", "rate_general": null, "tax_general": "0.00" },
+    "3": { "kind": "determined", "taxable_base_incl": "9.90", "rate_general": null, "tax_general": "0.00" },
+    "4": { "kind": "determined", "taxable_base_incl": "59.80", "rate_general": null, "tax_general": "0.00" },
+    "5": { "kind": "determined", "taxable_base_incl": "4.98", "rate_general": null, "tax_general": "0.00" },
+    "6": { "kind": "determined", "taxable_base_incl": "4.99", "rate_general": null, "tax_general": "0.00" },
+    "7": { "kind": "determined", "taxable_base_incl": "3.99", "rate_general": null, "tax_general": "0.00" },
+    "8": { "kind": "determined", "taxable_base_incl": "0.50", "rate_general": "0.13", "tax_general": "0.06" },
+    "9": { "kind": "unknown", "taxable_base_incl": "9.90", "rate_general": null, "tax_general": null }
+  },
+  "hand_calc": [
+    "可见 7 行（按单价×数量、折前原价）合计 182.94；商品总额 192.84，差额 9.90 是被折叠的第 8 件商品",
+    "对账：192.84 + 0.50（包装费）− 43.30（活动优惠+优惠券）− 0.20（支付优惠）= 149.84，与实付一致",
+    "牛腩、鸡中翅属免税鲜活肉；白萝卜、水果玉米、蒜米、沙姜、干葱头属免税蔬菜（137 号含挑选清洗切分包装工序）",
+    "只有包装费 0.50 计税：0.50/1.13=0.44 税 0.06；小规模 1% 税 0.00；3% 税 0.01",
+    "这就是生鲜电商最有价值的结论：149.84 元的一篮子菜，真正的增值税只有 6 分钱"
+  ]
+}

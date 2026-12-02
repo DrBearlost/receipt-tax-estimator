@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "source_type": "order_screenshot",
+  "receipt": {
+    "id": "fx-007",
+    "captured_on": "2026-12-02",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "仁信双皮奶(东川路店)",
+      "type_guess": "restaurant",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": { "payable_incl": "80.00", "printed_tax_total": null, "has_rate_column": false },
+    "footer_rows": [],
+    "extraction": {
+      "overall": "high",
+      "notes": [
+        "美团外卖订单页截图（真实）",
+        "准时宝 0 元（黑金会员免费）、放心吃 0 元（商家赠送），均不计入金额"
+      ]
+    }
+  },
+  "order": {
+    "platform": "meituan_waimai",
+    "items_subtotal_incl": "71.00",
+    "packaging_incl": "3.00",
+    "delivery_incl": "6.00",
+    "discounts": [],
+    "payment_discount_incl": null,
+    "paid_incl": "80.00",
+    "line_items_complete": true
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "原盅香菇滑鸡饭(配时蔬)", "qty": "1", "unit": "份", "amount_incl": "29.00" },
+    { "line_no": 2, "name_raw": "淮杞炖鹌鹑汤", "qty": "1", "unit": "份", "amount_incl": "18.00" },
+    { "line_no": 3, "name_raw": "满满果肉杨枝甘露", "qty": "1", "unit": "份", "amount_incl": "24.00" }
+  ]
+}

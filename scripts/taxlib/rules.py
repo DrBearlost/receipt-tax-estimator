@@ -39,6 +39,7 @@ class Category(object):
         self.match = raw.get("match") or {}
         self.confidence = raw.get("confidence", "medium")
         self.status = raw.get("status", STATUS_DRAFT)
+        self.side = raw.get("side", "merchant")
         self.ambiguity_note = raw.get("ambiguity_note")
         self.ambiguous_with = raw.get("ambiguous_with") or []
         self.cites = raw.get("cites") or []

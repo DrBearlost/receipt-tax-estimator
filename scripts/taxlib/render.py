@@ -28,6 +28,17 @@ def _rate_text(line, scenario_id):
     return u"%s%%" % pct(to_decimal(rate), 0).rstrip("%")
 
 
+def _share(value):
+    """占比展示：极小但不为零时写「<0.1%」，不四舍五入成 0.0%。"""
+    if value in (None, ""):
+        return u"—"
+    v = to_decimal(value)
+    text = pct(v)
+    if v > 0 and text == u"0.0%":
+        return u"<0.1%"
+    return text
+
+
 def _basis(result):
     return ((result.get("estimate") or {}).get("basis")) or "general_taxpayer"
 
@@ -75,7 +86,7 @@ def render_markdown(result, show_scenarios=True):
 
     out.append(
         u"**这单预估含增值税 %s 元，占实付金额 %s。**"
-        % (point.get("value"), pct(to_decimal(point.get("share") or "0")))
+        % (point.get("value"), _share(point.get("share")))
     )
     out.append(u"")
     line = u"估算口径：%s。" % (point.get("basis_label") or u"按法定税率")
@@ -92,6 +103,15 @@ def render_markdown(result, show_scenarios=True):
         out.append(u"票面已印税率，直接采信，无身份差异。")
     out.append(u"")
 
+    sides = result.get("sides") or {}
+    platform_tax = (sides.get("platform") or {}).get("tax_total")
+    if platform_tax not in (None, "0.00"):
+        out.append(
+            u"其中：商家侧 %s 元，平台侧 %s 元（配送费按收派服务计税，纳税人是配送方，不是商家）。"
+            % ((sides.get("merchant") or {}).get("tax_total"), platform_tax)
+        )
+        out.append(u"")
+
     if show_scenarios and not point.get("single_point"):
         out.append(u"三种身份对照：")
         for scenario in result["scenarios"]:
@@ -99,7 +119,7 @@ def render_markdown(result, show_scenarios=True):
             marker = u" ← 上表按此口径" if scenario["id"] == point.get("basis") else u""
             out.append(
                 u"- %s：%s 元（占 %s）%s%s"
-                % (scenario["label"], scenario["tax_total"], pct(to_decimal(scenario["share"])), note, marker)
+                % (scenario["label"], scenario["tax_total"], _share(scenario["share"]), note, marker)
             )
         out.append(u"")
 
@@ -164,7 +184,7 @@ def render_scenarios_table(result):
             % (
                 scenario["label"],
                 scenario["tax_total"],
-                pct(to_decimal(scenario["share"])),
+                _share(scenario["share"]),
                 scenario["lines_counted"],
                 u"；".join(scenario["notes"]) or u"—",
             )

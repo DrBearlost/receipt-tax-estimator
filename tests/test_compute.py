@@ -52,6 +52,10 @@ class TestFixtures(unittest.TestCase):
                 self.assertEqual(result["exempt"]["amount_incl"], expected["exempt_amount_incl"])
                 self.assertTrue(result["reconciliation"]["reconciled"])
 
+                if "sides" in expected:
+                    self.assertEqual(result["sides"]["merchant"]["tax_total"], expected["sides"]["merchant"])
+                    self.assertEqual(result["sides"]["platform"]["tax_total"], expected["sides"]["platform"])
+
                 by_no = dict((line["line_no"], line) for line in result["lines"])
                 for line_no, want in expected["lines"].items():
                     line = by_no[int(line_no)]
@@ -95,6 +99,39 @@ class TestFixtures(unittest.TestCase):
         text = render_markdown(result)
         self.assertIn(u"1.82", text)
         self.assertIn(u"其他口径", text)
+
+    def test_order_screenshot_synthesizes_fee_lines(self):
+        result, _ = self._run("fx-007")
+        self.assertEqual(result["source_type"], "order_screenshot")
+        fees = dict((l["line_no"], l) for l in result["lines"] if l["inference"] == "fee")
+        self.assertEqual(sorted(fees), [4, 5])
+        self.assertEqual(fees[4]["category"], "dining.packaging")
+        self.assertEqual(fees[5]["category"], "dining.delivery")
+        # 配送费归平台侧，不计入商家侧
+        self.assertEqual(result["sides"]["platform"]["lines"], [5])
+        self.assertNotIn(5, result["sides"]["merchant"]["lines"])
+
+    def test_folded_items_become_unresolved_residual(self):
+        result, _ = self._run("fx-008")
+        residual = [l for l in result["lines"] if l["kind"] == "unknown"]
+        self.assertEqual(len(residual), 1)
+        self.assertEqual(residual[0]["taxable_base_incl"], "9.90")
+        self.assertEqual(result["unresolved"]["amount_incl"], "9.90")
+        self.assertTrue(any(u"未展开" in w for w in result["warnings"]))
+        self.assertTrue(result["reconciliation"]["reconciled"])
+
+    def test_order_discounts_do_not_shrink_tax_base_by_default(self):
+        # 默认按折前商品金额计税（平台补贴属"间接收取的全部价款"）
+        result, _ = self._run("fx-008")
+        by_no = dict((l["line_no"], l) for l in result["lines"])
+        self.assertEqual(by_no[1]["taxable_base_incl"], "93.60")
+        self.assertEqual(by_no[1]["allocated_discount_incl"], "0.00")
+        self.assertEqual(result["reconciliation"]["order_discount_incl"], "-43.50")
+
+    def test_goods_packaging_is_13_percent(self):
+        result, _ = self._run("fx-008")
+        fee = [l for l in result["lines"] if l["category"] == "goods.packaging"][0]
+        self.assertEqual(fee["scenarios"]["general_taxpayer"]["rate"], "0.13")
 
     def test_all_lines_determined_when_rules_are_confirmed(self):
         # v2026.12.3 把液体乳、打包费确认后，fx-001 不再有未判定行

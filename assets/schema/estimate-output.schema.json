@@ -346,6 +346,49 @@
     },
     "reconciliation": {
       "type": "object"
+    },
+    "source_type": {
+      "type": "string"
+    },
+    "sides": {
+      "type": "object",
+      "description": "按纳税主体拆分：配送费这类由平台开票的计入 platform",
+      "properties": {
+        "merchant": {
+          "type": "object",
+          "properties": {
+            "tax_total": {
+              "$ref": "#/definitions/money"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "platform": {
+          "type": "object",
+          "properties": {
+            "tax_total": {
+              "$ref": "#/definitions/money"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "order": {
+      "type": [
+        "object",
+        "null"
+      ]
     }
   },
   "definitions": {

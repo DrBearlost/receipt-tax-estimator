@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "source_type": "order_screenshot",
+  "receipt": {
+    "id": "fx-008",
+    "captured_on": "2026-12-02",
+    "currency": "CNY",
+    "merchant": {
+      "name_raw": "小象超市(康丽居店)",
+      "type_guess": "convenience",
+      "taxpayer_status_evidence": "none"
+    },
+    "printed": { "payable_incl": "149.84", "printed_tax_total": null, "has_rate_column": false },
+    "footer_rows": [],
+    "extraction": {
+      "overall": "medium",
+      "notes": [
+        "小象买菜订单截图（真实）",
+        "截图把第 8 件商品折叠为「还有 1 种商品」，该行金额由商品总额与可见行差额推出",
+        "重量误差 40g 已自动退款 0.71 元，不在本次结算内"
+      ]
+    }
+  },
+  "order": {
+    "platform": "xiaoxiang",
+    "items_subtotal_incl": "192.84",
+    "packaging_incl": "0.50",
+    "delivery_incl": "0.00",
+    "discounts": [
+      { "kind": "campaign", "label_raw": "活动优惠", "amount_incl": "-33.30" },
+      { "kind": "coupon", "label_raw": "优惠券", "amount_incl": "-10.00" }
+    ],
+    "payment_discount_incl": "-0.20",
+    "paid_incl": "149.84",
+    "line_items_complete": false
+  },
+  "lines": [
+    { "line_no": 1, "name_raw": "鲜切谷饲黄牛带筋牛腩(抗腩)约300g", "qty": "2", "unit": "盒", "unit_price_incl": "46.80", "amount_incl": "93.60" },
+    { "line_no": 2, "name_raw": "霜打菜有机白萝卜(轻微带泥)500g", "qty": "1", "unit": "份", "unit_price_incl": "5.68", "amount_incl": "5.68" },
+    { "line_no": 3, "name_raw": "水果菜甜宝水果玉米约500g", "qty": "1", "unit": "份", "unit_price_incl": "9.90", "amount_incl": "9.90" },
+    { "line_no": 4, "name_raw": "壹号土牌鸡冷鲜鸡中翅180天200g", "qty": "2", "unit": "盒", "unit_price_incl": "29.90", "amount_incl": "59.80" },
+    { "line_no": 5, "name_raw": "省心去皮手剥蒜米200g", "qty": "1", "unit": "份", "unit_price_incl": "4.98", "amount_incl": "4.98" },
+    { "line_no": 6, "name_raw": "省心鲜切沙姜末50g", "qty": "1", "unit": "盒", "unit_price_incl": "4.99", "amount_incl": "4.99" },
+    { "line_no": 7, "name_raw": "干葱头200g", "qty": "1", "unit": "份", "unit_price_incl": "3.99", "amount_incl": "3.99" }
+  ]
+}

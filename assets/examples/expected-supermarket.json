@@ -1,7 +1,7 @@
 {
   "receipt_id": "fx-001",
   "as_of": "2026-11-18",
-  "rules_version": "2026.12.4",
+  "rules_version": "2026.12.5",
   "currency": "CNY",
   "merchant": {
     "name_raw": "华联生活超市(建设中路店)",
@@ -29,6 +29,24 @@
       }
     ]
   },
+  "source_type": "paper_receipt",
+  "sides": {
+    "merchant": {
+      "tax_total": "7.08",
+      "lines": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "platform": {
+      "tax_total": "0.00",
+      "lines": []
+    }
+  },
+  "order": null,
   "tax_range": {
     "low": "0.62",
     "high": "7.08",
@@ -291,6 +309,7 @@
   "reconciliation": {
     "line_total_incl": "86.99",
     "discount_incl": "-10.00",
+    "order_discount_incl": "0.00",
     "footer_incl": "-0.05",
     "computed_total_incl": "76.94",
     "payable_incl": "76.94",

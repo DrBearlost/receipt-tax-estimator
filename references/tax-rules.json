@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.4",
+  "version": "2026.12.5",
   "schema_version": "1.0",
   "currency": "CNY",
   "verified_on": "2026-12-02",
@@ -268,7 +268,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.edible_oil",
@@ -333,7 +334,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.edible_salt",
@@ -376,7 +378,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.fresh.vegetable",
@@ -451,7 +454,15 @@
           "芦笋",
           "秋葵",
           "玉米棒",
-          "鲜玉米"
+          "鲜玉米",
+          "玉米",
+          "水果玉米",
+          "甜玉米",
+          "蒜米",
+          "沙姜",
+          "葱头",
+          "翅",
+          "萝卜"
         ],
         "exclude_any": [
           "罐头",
@@ -470,7 +481,8 @@
         "mofta_2026_10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.fresh.meat_egg",
@@ -513,7 +525,12 @@
           "羊排",
           "整鸡",
           "土鸡蛋",
-          "笨鸡蛋"
+          "笨鸡蛋",
+          "鸡中翅",
+          "翅中",
+          "牛腩块",
+          "带筋",
+          "冷鲜"
         ],
         "exclude_any": [
           "熟食",
@@ -544,7 +561,8 @@
         "mofta_2026_10_meat"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.vegetable.pickled",
@@ -596,7 +614,8 @@
         "caishui_2011_137"
       ],
       "checked_on": "2026-12-02",
-      "status": "draft"
+      "status": "draft",
+      "side": "merchant"
     },
     {
       "id": "food.meat.processed_uncooked",
@@ -646,7 +665,8 @@
         "caishui_2012_75"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.fresh.aquatic",
@@ -713,7 +733,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.fresh.fruit",
@@ -778,7 +799,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.dairy.liquid_milk",
@@ -844,7 +866,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.dairy.yogurt",
@@ -896,7 +919,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.beverage.packaged",
@@ -965,7 +989,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.alcohol",
@@ -1028,7 +1053,8 @@
         "excise_regulation"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.tobacco",
@@ -1093,7 +1119,8 @@
         "excise_regulation"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.snack",
@@ -1157,7 +1184,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "food.cooked.deli",
@@ -1220,7 +1248,8 @@
         "mofta_2026_9"
       ],
       "checked_on": "2026-12-02",
-      "status": "draft"
+      "status": "draft",
+      "side": "merchant"
     },
     {
       "id": "food.frozen_processed",
@@ -1293,7 +1322,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "household.daily_chem",
@@ -1362,7 +1392,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "household.plastic_bag",
@@ -1399,7 +1430,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "household.general",
@@ -1456,7 +1488,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "book.print",
@@ -1506,7 +1539,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "luxury.cosmetics",
@@ -1571,7 +1605,8 @@
         "consumption_tax_list"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "jewelry.precious",
@@ -1635,7 +1670,8 @@
         "excise_jewelry_1994_95"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "dining.service",
@@ -1700,7 +1736,8 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "dining.packaging",
@@ -1750,7 +1787,8 @@
         "vat_law_art17"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "merchant"
     },
     {
       "id": "pharma.otc",
@@ -1802,11 +1840,12 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "draft"
+      "status": "draft",
+      "side": "merchant"
     },
     {
       "id": "dining.delivery",
-      "label": "配送费与外送费",
+      "label": "配送费与外送费（平台侧）",
       "parent": "dining",
       "vat": {
         "general_rate": "0.06",
@@ -1842,7 +1881,50 @@
         "vat_law_art10"
       ],
       "checked_on": "2026-12-02",
-      "status": "confirmed"
+      "status": "confirmed",
+      "side": "platform"
+    },
+    {
+      "id": "goods.packaging",
+      "label": "随货物收取的包装费",
+      "parent": "household",
+      "vat": {
+        "general_rate": "0.13",
+        "small_scale_rate": "0.03",
+        "reduced_collection_rate": "0.01",
+        "reduced_collection_valid_to": "2027-12-31",
+        "exempt": false,
+        "valid_from": null,
+        "valid_to": null,
+        "boundary_note": "生鲜、超市等按货物销售时随货收取的包装费属价外费用，随货物 13%；餐饮服务场景的打包费并入 6%。"
+      },
+      "excise": {
+        "applies": false
+      },
+      "match": {
+        "include_any": [
+          "包装费",
+          "基础包装费",
+          "包装袋费"
+        ],
+        "exclude_any": [
+          "打包费",
+          "餐盒"
+        ],
+        "brands": []
+      },
+      "confidence": "medium",
+      "ambiguous_with": [
+        "dining.packaging"
+      ],
+      "ambiguity_note": "包装费随货物 13%，打包费随餐饮服务 6%，取决于商家卖的是货物还是服务。",
+      "cites": [
+        "vat_law_art17",
+        "vat_law_art10"
+      ],
+      "checked_on": "2026-12-02",
+      "status": "confirmed",
+      "side": "merchant"
     }
   ],
   "point_estimate": {
