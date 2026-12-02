@@ -1,11 +1,11 @@
 ---
 name: receipt-tax-estimator
-description: 从一张中国大陆的消费小票（超市、便利店、餐饮）照片估算这单里包含多少增值税，逐项给出商品、含税价、估算税率、估算税额与把握程度，并给出一个整单税额预估值与占实付比例（默认按法定税率，另附小规模纳税人口径的参考值），同时提示哪些商品另含消费税。Estimate how much VAT a Chinese mainland retail receipt contains - per-line rate and tax, matching confidence, one order-level tax estimate with its basis, and excise hints. 当用户发来小票／收据／购物小票／餐饮小票，或美团外卖、小象买菜等外卖与生鲜电商订单的截图，问「这单交了多少税」「里面含多少增值税」「税占了多少钱」时使用。不用于报销、记账、报税、发票查验或税务筹划。
+description: 从一张中国大陆的消费凭证——纸质小票（超市、便利店、餐饮）或外卖／买菜订单截图（美团外卖、小象买菜等）——估算这单里包含多少增值税，逐项给出商品、含税价、估算税率、估算税额与把握程度，并给出一个整单税额预估值与占实付比例（默认按法定税率，另附小规模纳税人口径的参考值），同时提示哪些商品另含消费税。Estimate how much VAT a Chinese mainland receipt or food-delivery / grocery order screenshot contains - per-line rate and tax, matching confidence, one order-level tax estimate with its basis, and excise hints. 当用户发来小票／收据／购物小票／餐饮小票，或美团外卖、小象买菜等外卖与生鲜电商订单的截图，问「这单交了多少税」「里面含多少增值税」「税占了多少钱」时使用。不用于报销、记账、报税、发票查验或税务筹划。
 ---
 
 # 小票税额估算（纳税光荣）
 
-从一张零售小票估算其中包含的增值税。核心事实：**中国大陆的零售价是含税价**，税额要从含税价里反算，不能在金额上再加一道税。
+从一张消费凭证（纸质小票或外卖／买菜订单截图）估算其中包含的增值税。核心事实：**中国大陆的零售价是含税价**，税额要从含税价里反算，不能在金额上再加一道税。
 
 ## 什么时候用
 
@@ -32,7 +32,7 @@ description: 从一张中国大陆的消费小票（超市、便利店、餐饮�
 2. 是不是零售（不是批发、不是专票）；
 3. 金额是否**含税**。极少见的情况是票面标了"不含税"，此时不要用本流程。
 
-### 第 1.5 步：订单截图专用
+### 第 1.5 步：先分凭证类型（订单截图专用）
 
 截图与纸质小票的差别在金额分层，别把「实付」当成「商品金额」：
 
@@ -59,6 +59,8 @@ description: 从一张中国大陆的消费小票（超市、便利店、餐饮�
 ### 第 2 步：读图并写成结构化 JSON
 
 只做抄写，**不做任何算术，不判断税率**。字段定义见 `assets/schema/receipt-input.schema.json`。
+
+纸质小票用下面的结构；订单截图还要额外写 `"source_type": "order_screenshot"` 和 `order` 块（见第 1.5 步），并且**不要把「实付」填成 `amounts`/`printed.payable_incl` 之外的商品金额**。
 
 ```json
 {
@@ -97,6 +99,7 @@ JSON 写在会话临时目录（如 `/tmp/receipt.json`）。**小票图片不�
 python3 scripts/estimate.py --receipt /tmp/receipt.json
 python3 scripts/estimate.py --receipt /tmp/receipt.json --format json
 python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
+python3 scripts/estimate.py --receipt /tmp/receipt.json --basis small_scale_reduced
 ```
 
 `--as-of` 默认取票面日期。跨年、政策换挡时显式指定。
@@ -110,7 +113,8 @@ python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
 3. 未判定金额与行号（"未计入预估：第 N 行共 X 元"）；
 4. 每个「不确定」行的一句原因（含「未展开商品」这一行）；
 5. 提示：免税金额、消费税说明；
-6. 结束句：这是估算，想要准确数字可向商家索要发票。
+6. 订单截图另加一行：商家侧税额 / 平台侧税额（配送费归平台）；
+7. 结束句：这是估算，想要准确数字可向商家索要发票。
 
 **只给一个数，不给区间。** 三情景仍要算出来放在 JSON 里（`scenarios` / `tax_range`），但呈现给用户的是 `estimate.value` 一个数字，外加它按什么口径算的说明。
 
@@ -131,7 +135,10 @@ python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
 3. **不自己算数**。多行小数运算交给脚本，模型只负责读图和匹配线索。
 4. **不给消费税的具体金额**，除非规则表里该条目的 `rate_verified` 已为 `true`。
 5. **不改规则表数字**。税率、征收率、免税范围以 `references/tax-rules.json` 为准，改动要走 `references/policy-sources.md` 的复核流程。
-6. **不保存小票图片**，不在回复里复述个人身份信息。
+6. **不把「实付」当「商品金额」**。订单截图的实付里含着折扣，商品小计才是税基的起点。
+7. **不拿折扣擅自缩税基**。默认按折前商品金额计税（《增值税法》第十七条"全部价款"含间接收取），只有确认是商家自让才在说明里提一句"实际略低"。
+8. **折叠明细不猜**。截图只给「共 N 件」时，残差单列一行「未展开商品」，不许按商家类型硬套一个税率填进去。
+9. **不保存小票截图与订单图片**，不在回复里复述个人身份信息。
 
 ## 文件索引
 
@@ -151,8 +158,8 @@ python3 scripts/estimate.py --receipt /tmp/receipt.json --as-of 2027-06-01
 | `references/policy-sources.md` | 每条依据的出处与复核节奏 |
 | `references/output-format.md` | 表格格式与措辞禁忌 |
 | `assets/schema/` | 输入／输出 JSON Schema |
-| `assets/examples/` | 超市、餐饮两张示例小票与输出样例 |
-| `tests/fixtures/` | 手算预期结果，回归用 |
+| `assets/examples/` | 示例输入与输出：超市、餐饮（真实）、美团外卖（真实）、小象买菜（真实） |
+| `tests/fixtures/` | 手算预期结果，回归用（fx-004 至 fx-008 为真实凭证） |
 
 ## 维护
 
